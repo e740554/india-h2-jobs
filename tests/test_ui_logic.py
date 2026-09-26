@@ -13,10 +13,67 @@ def _run_js(command, *args):
         ["node", PARITY_SCRIPT, command, *[str(arg) for arg in args]],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         cwd=PROJECT_ROOT,
     )
     assert result.returncode == 0, f"JS helper failed: {result.stderr}"
     return json.loads(result.stdout)
+
+
+def _run_runtime_helper(name, *args):
+    """Exercise a pure browser helper without changing the shared parity harness."""
+    script = r"""
+const fs = require('fs');
+const vm = require('vm');
+const source = fs.readFileSync('web/main.js.template', 'utf8');
+const sandbox = {module: {exports: {}}, URL};
+sandbox.globalThis = sandbox;
+vm.runInNewContext(source, sandbox);
+const runtime = sandbox.module.exports;
+const args = JSON.parse(process.argv[2]);
+console.log(JSON.stringify(runtime[process.argv[1]](...args)));
+"""
+    result = subprocess.run(
+        ["node", "-e", script, name, json.dumps(args)],
+        capture_output=True,
+        text=True,
+        cwd=PROJECT_ROOT,
+    )
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
+def test_scope_bands_count_occupations_at_boundaries_and_missing_scores():
+    occupations = [
+        {"scores": {"h2_adjacency": 7}},
+        {"scores": {"h2_adjacency": 5}},
+        {"scores": {"h2_adjacency": 4.99}},
+        {"scores": {"h2_adjacency": None}},
+        {"scores": {}},
+    ]
+    assert _run_runtime_helper("countScoreBands", occupations) == {
+        "ready": 1, "adjacent": 1, "other": 1, "unscored": 2,
+    }
+
+
+def test_list_rank_uses_selected_dimension_and_places_null_scores_last():
+    occupations = [
+        {"id": "missing", "scores": {"transition_demand": None}},
+        {"id": "low", "scores": {"transition_demand": 5}},
+        {"id": "high", "scores": {"transition_demand": 8}},
+    ]
+    result = _run_runtime_helper("rankOccupations", occupations, "transition_demand", None)
+    assert [occupation["id"] for occupation in result] == ["high", "low", "missing"]
+
+
+def test_scenario_list_rank_uses_modeled_demand():
+    occupations = [
+        {"id": "high_score", "scores": {"h2_adjacency": 9}},
+        {"id": "high_demand", "scores": {"h2_adjacency": 1}},
+    ]
+    demand = {"high_score": {"demand": 2}, "high_demand": {"demand": 15}}
+    result = _run_runtime_helper("rankOccupations", occupations, "h2_adjacency", demand)
+    assert [occupation["id"] for occupation in result] == ["high_demand", "high_score"]
 
 
 def test_dominant_phase_identifies_construction_majority():
@@ -540,3 +597,119 @@ def test_parse_lens_case_insensitive():
     assert result is not None
     assert result["lens"] == "maritime"
     assert result["sector"] == "Shipping"
+
+
+def test_briefing_gap_summary_separates_covered_demand_and_shortages():
+    result = _run_js("briefing-gap-summary", json.dumps({
+        "occupations": [{"id": "surplus"}, {"id": "shortage"}, {"id": "unknown"}],
+        "gapResults": {
+            "surplus": {"supply": 100, "demand": 70, "gap": 999},
+            "shortage": {"supply": 10, "demand": 50, "gap": 999},
+            "unknown": {"supply": None, "demand": 20, "gap": None},
+        },
+    }))
+    assert result == {
+        "supply_total": 110,
+        "demand_total": 120,
+        "gap_total": -10,
+        "covered_count": 2,
+        "uncovered_count": 1,
+        "uncovered_demand": 20,
+        "shortage_count": 1,
+        "shortage_total": 40,
+    }
+
+
+def test_briefing_gap_summary_all_uncovered_and_empty():
+    all_uncovered = _run_js("briefing-gap-summary", json.dumps({
+        "occupations": [{"id": "a"}, {"id": "b"}],
+        "gapResults": {
+            "a": {"supply": None, "demand": 12},
+            "b": {"supply": None, "demand": 8},
+        },
+    }))
+    assert all_uncovered["covered_count"] == 0
+    assert all_uncovered["uncovered_count"] == 2
+    assert all_uncovered["uncovered_demand"] == 20
+    assert all_uncovered["gap_total"] == 0
+    empty = _run_js("briefing-gap-summary", json.dumps({
+        "occupations": [], "gapResults": {},
+    }))
+    assert empty["covered_count"] == empty["uncovered_count"] == 0
+    assert empty["shortage_total"] == 0
+
+
+def test_briefing_gap_summary_keeps_invalid_demand_unknown():
+    result = _run_js("briefing-gap-summary", json.dumps({
+        "occupations": [{"id": "invalid"}, {"id": "known"}],
+        "gapResults": {
+            "invalid": {"supply": "Infinity", "demand": "bad"},
+            "known": {"supply": None, "demand": 9},
+        },
+    }))
+    assert result["covered_count"] == 0
+    assert result["uncovered_count"] == 2
+    assert result["uncovered_demand"] is None
+
+
+def test_briefing_scope_labels_match_focus_sector_all_and_scenario():
+    common = {"scopeCount": 25, "totalOccupationCount": 1802}
+    focus = _run_js("briefing-scope-label", json.dumps({
+        **common, "mode": "atlas", "viewTier": "focus",
+    }))
+    assert "H₂ adjacency score ≥ 5.0" in focus
+    assert "25 of 1,802" in focus
+    sector = _run_js("briefing-scope-label", json.dumps({
+        **common, "mode": "atlas", "viewTier": "sector",
+        "sectorName": "Shipping", "lensName": "maritime",
+    }))
+    assert "sector: Shipping; lens: maritime" in sector
+    assert "regardless of H₂ adjacency" in sector
+    all_sectors = _run_js("briefing-scope-label", json.dumps({
+        **common, "mode": "atlas", "viewTier": "all",
+    }))
+    assert "All sectors and H₂ adjacency scores" in all_sectors
+    scenario = _run_js("briefing-scope-label", json.dumps({
+        **common, "mode": "gap", "viewTier": "focus", "showGhosts": False,
+        "regionLabel": "Gujarat", "year": 2030,
+    }))
+    assert "modeled demand above zero" in scenario
+    assert "Focus filtering does not apply" in scenario
+    assert "Gujarat; 2030" in scenario
+    ghosts = _run_js("briefing-scope-label", json.dumps({
+        **common, "mode": "scenario", "viewTier": "focus", "showGhosts": True,
+    }))
+    assert "including zero-demand roles" in ghosts
+
+
+def test_briefing_model_preserves_scope_target_and_gap_contract():
+    gap = _run_js("briefing-gap-summary", json.dumps({
+        "occupations": [{"id": "shortage"}],
+        "gapResults": {"shortage": {"supply": 3, "demand": 7}},
+    }))
+    model = _run_js("briefing-model", json.dumps({
+        "mode": "gap", "scenario": {"id": "pilot", "label": "Pilot"},
+        "targetMt": 3, "targetCustomized": True, "scopeCount": 1,
+        "scopeLabel": "Defined scope", "viewTier": "focus",
+        "totalOccupationCount": 1802, "gapSummary": gap,
+    }))
+    assert model["targetMt"] == 3
+    assert model["targetCustomized"] is True
+    assert model["scopeLabel"] == "Defined scope"
+    assert model["totalOccupationCount"] == 1802
+    assert model["gapSummary"]["shortage_total"] == 4
+    assert model["gapSummary"]["covered_count"] == 1
+
+
+def test_map_buttons_own_focus_and_selection_state():
+    source = _template_source()
+    map_body = _function_body(source, "buildTreemap")
+    assert '.attr("role", "group")' in map_body
+    assert '.attr("role", "grid")' not in map_body
+    assert '.attr("role", "button")' in map_body
+    assert '.attr("tabindex", "-1")' in map_body
+    assert 'allRects[focusedCellIndex].setAttribute("tabindex", "0")' in map_body
+    selected = _function_body(source, "updateSelectedRows")
+    assert 'row.setAttribute("aria-pressed"' in selected
+    assert 'cell.setAttribute("aria-pressed"' in selected
+    assert "updateSelectedRows();" in map_body

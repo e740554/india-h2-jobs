@@ -242,6 +242,13 @@ function run() {
     output = runStateSummaryRealCheck(process.argv[3] || 'nghm_5mt_2030_mix');
   } else if (command === 'gap-supply-coverage') {
     output = runtime.hasGapSupplyCoverage(parseJsonArg(process.argv[3]));
+  } else if (command === 'briefing-gap-summary') {
+    const input = parseJsonArg(process.argv[3]);
+    output = runtime.summarizeBriefingGaps(input.occupations || [], input.gapResults || {});
+  } else if (command === 'briefing-scope-label') {
+    output = runtime.buildBriefingScopeLabel(parseJsonArg(process.argv[3]));
+  } else if (command === 'briefing-model') {
+    output = runtime.buildBriefingModel(parseJsonArg(process.argv[3]));
   } else if (command === 'export-headers') {
     output = runtime.EXPORT_HEADERS;
   } else if (command === 'csv-escape') {

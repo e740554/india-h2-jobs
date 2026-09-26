@@ -7,7 +7,7 @@
 
   const BASE_URL = "/workforce-atlas";
   const DIMENSIONS = [
-    { key: "h2_adjacency", label: "H2 Adjacency" },
+    { key: "h2_adjacency", label: "H₂ Adjacency" },
     { key: "transition_demand", label: "Transition Demand" },
     { key: "skill_transferability", label: "Skill Transfer" },
     { key: "digital_automation_exposure", label: "AI Exposure" },
@@ -1305,6 +1305,63 @@
       return rows;
     }
 
+    function summarizeBriefingGaps(occupations, gapResults) {
+      const summary = {
+        supply_total: 0, demand_total: 0, gap_total: 0,
+        covered_count: 0, uncovered_count: 0, uncovered_demand: 0,
+        shortage_count: 0, shortage_total: 0,
+      };
+      (occupations || []).forEach(function (occupation) {
+        const record = gapResults && gapResults[occupation.id];
+        const demand = record && record.demand != null && record.demand !== "" ? Number(record.demand) : NaN;
+        const supply = record && record.supply != null && record.supply !== "" ? Number(record.supply) : NaN;
+        if (!Number.isFinite(demand) || !Number.isFinite(supply)) {
+          summary.uncovered_count += 1;
+          summary.uncovered_demand = Number.isFinite(demand) && summary.uncovered_demand != null
+            ? summary.uncovered_demand + demand : null;
+          return;
+        }
+        const gap = supply - demand;
+        summary.covered_count += 1;
+        summary.supply_total += supply;
+        summary.demand_total += demand;
+        summary.gap_total += gap;
+        if (gap < 0) {
+          summary.shortage_count += 1;
+          summary.shortage_total -= gap;
+        }
+      });
+      return summary;
+    }
+
+    function buildBriefingScopeLabel(input) {
+      const opts = input || {};
+      const count = Number(opts.scopeCount);
+      const total = Number(opts.totalOccupationCount);
+      const countText = Number.isFinite(count) ? count.toLocaleString("en-US") : "Unknown number of";
+      const totalText = Number.isFinite(total) && total > 0
+        ? " of " + total.toLocaleString("en-US") + " occupation profiles in the full atlas"
+        : " occupation profiles";
+      let definition;
+      if (opts.mode === "scenario" || opts.mode === "gap") {
+        definition = opts.showGhosts
+          ? "All H₂-sector occupations, including zero-demand roles"
+          : "H₂-sector occupations with modeled demand above zero";
+        definition += "; H₂ adjacency Focus filtering does not apply";
+        if (opts.regionLabel) definition += "; " + opts.regionLabel;
+        if (opts.year != null) definition += "; " + opts.year;
+      } else if (opts.viewTier === "all") {
+        definition = "All sectors and H₂ adjacency scores";
+      } else {
+        definition = opts.viewTier === "focus"
+          ? "Focus: H₂ adjacency score ≥ 5.0"
+          : "All H₂-sector occupations, regardless of H₂ adjacency score";
+        if (opts.sectorName) definition += "; sector: " + opts.sectorName;
+        if (opts.lensName) definition += "; lens: " + opts.lensName;
+      }
+      return definition + "; " + countText + totalText + ".";
+    }
+
     function buildBriefingModel(input) {
       const opts = input || {};
       const scenario = opts.scenario || {};
@@ -1317,11 +1374,11 @@
       const scenarioLabel = scenario.label || scenario.id || "";
 
       const subtitleParts = [];
-      if (scenarioLabel) {
+      if (mode !== "atlas" && scenarioLabel) {
         subtitleParts.push(scenarioLabel);
       }
       subtitleParts.push(regionLabel);
-      subtitleParts.push(String(year));
+      if (mode !== "atlas") subtitleParts.push(String(year));
       subtitleParts.push(modeLabel + " mode");
 
       const generatedLine =
@@ -1359,9 +1416,14 @@
       let gapSummary = null;
       if (mode === "gap" && opts.gapSummary) {
         gapSummary = {
-          supply_total: Number(opts.gapSummary.supply_total || 0),
-          demand_total: Number(opts.gapSummary.demand_total || 0),
-          gap_total: Number(opts.gapSummary.gap_total || 0),
+          supply_total: opts.gapSummary.supply_total,
+          demand_total: opts.gapSummary.demand_total,
+          gap_total: opts.gapSummary.gap_total,
+          covered_count: opts.gapSummary.covered_count,
+          uncovered_count: opts.gapSummary.uncovered_count,
+          uncovered_demand: opts.gapSummary.uncovered_demand,
+          shortage_count: opts.gapSummary.shortage_count,
+          shortage_total: opts.gapSummary.shortage_total,
           caveat: "Supply estimates are PLFS 2023-24 subdivision-allocated estimates; indicative, not occupation-observed.",
         };
       }
@@ -1384,6 +1446,21 @@
 
       return {
         title: "India H2 Workforce Atlas -- Briefing",
+        mode: mode,
+        scenarioLabel: mode === "atlas" ? "" : scenarioLabel,
+        targetMt: mode === "atlas" || opts.targetMt == null ? null : Number(opts.targetMt),
+        targetCustomized: mode === "atlas" ? false : !!opts.targetCustomized,
+        regionLabel: regionLabel,
+        year: mode === "atlas" ? "" : year,
+        datasetVersion: datasetVersion,
+        datasetUpdatedLabel: datasetUpdatedLabel,
+        scopeCount: Number(opts.scopeCount || 0),
+        scopeLabel: String(opts.scopeLabel || ""),
+        viewTier: opts.viewTier || "focus",
+        totalOccupationCount: opts.totalOccupationCount == null ? null : Number(opts.totalOccupationCount),
+        sectorCount: Number(opts.sectorCount || 0),
+        h2ReadyCount: Number(opts.h2ReadyCount || 0),
+        occupationRows: opts.occupationRows || [],
         subtitle: subtitleParts.join(" · "),
         generatedLine: generatedLine,
         citationLine: citationLine,
@@ -1392,7 +1469,7 @@
         phaseTotals: phaseTotals,
         gapSummary: gapSummary,
         pathwayHighlights: pathwayHighlights,
-        methodologyUrl: resolveAssetUrl("methodology/", opts.pageBaseUri),
+        methodologyUrl: "https://hygoat.in/workforce-atlas/methodology/",
       };
     }
 
@@ -1555,6 +1632,32 @@
       return null;
     }
 
+    function rankOccupations(occupations, dimension, demandByOccupation) {
+      return (occupations || []).slice().sort(function (left, right) {
+        const leftValue = demandByOccupation
+          ? Number((demandByOccupation[left.id] || {}).demand || 0)
+          : (left.scores || {})[dimension];
+        const rightValue = demandByOccupation
+          ? Number((demandByOccupation[right.id] || {}).demand || 0)
+          : (right.scores || {})[dimension];
+        if (leftValue == null) return rightValue == null ? 0 : 1;
+        if (rightValue == null) return -1;
+        return Number(rightValue) - Number(leftValue);
+      });
+    }
+
+    function countScoreBands(occupations) {
+      const counts = { ready: 0, adjacent: 0, other: 0, unscored: 0 };
+      (occupations || []).forEach(function (occupation) {
+        const score = (occupation.scores || {}).h2_adjacency;
+        if (score == null) counts.unscored += 1;
+        else if (Number(score) >= 7) counts.ready += 1;
+        else if (Number(score) >= 5) counts.adjacent += 1;
+        else counts.other += 1;
+      });
+      return counts;
+    }
+
     return {
       PHASES: PHASES,
       PHASE_COLOURS: PHASE_COLOURS,
@@ -1597,12 +1700,16 @@
       buildExportRow: buildExportRow,
       buildViewRows: buildViewRows,
       buildFullSnapshotRows: buildFullSnapshotRows,
+      summarizeBriefingGaps: summarizeBriefingGaps,
+      buildBriefingScopeLabel: buildBriefingScopeLabel,
       buildBriefingModel: buildBriefingModel,
       buildStateSummaryRows: buildStateSummaryRows,
       STATE_SUMMARY_HEADERS: STATE_SUMMARY_HEADERS,
       matchesSearch: matchesSearch,
       filterBySearch: filterBySearch,
       getEscalationTarget: getEscalationTarget,
+      rankOccupations: rankOccupations,
+      countScoreBands: countScoreBands,
     };
   }
 
@@ -1620,8 +1727,9 @@
   const d3 = global.d3;
 
   function prefersReducedMotion() {
-    return typeof global.matchMedia === "function" &&
-      global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return document.documentElement.dataset.input === "keyboard" ||
+      (typeof global.matchMedia === "function" &&
+        global.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
   let filteredData = null;
@@ -1639,6 +1747,8 @@
 
   let activeDimension = "h2_adjacency";
   let selectedOccupation = null;
+  let selectionOrigin = null;
+  let visualizationView = "map";
   let activeSidebarTab = "overview";
   let viewTier = "focus";
   let searchQuery = "";
@@ -2058,6 +2168,11 @@
     }
 
     indicator.textContent = text;
+    const resultCount = document.getElementById("resultCount");
+    if (resultCount) {
+      resultCount.textContent = renderedOccs.length.toLocaleString() + " of " +
+        displayOccs.length.toLocaleString() + " roles";
+    }
 
     // Mirror into the live region only around search activity, so routine
     // rebuilds do not fight announceScenarioContext() over the same node.
@@ -2203,7 +2318,7 @@
     if (!empty || !content) {
       return;
     }
-    empty.style.display = isVisible ? "none" : "block";
+    empty.style.display = isVisible ? "none" : "";
     content.style.display = isVisible ? "block" : "none";
     if (isVisible) {
       const sidebarEl = document.getElementById("sidebar");
@@ -2354,7 +2469,7 @@
       metricGap.textContent = Number(currentSnapshotSummary.totalDemand || 0).toLocaleString();
       metricUpskill.textContent = String(selectedYear || "");
       if (metricGapLabel) {
-        metricGapLabel.textContent = "Workers in Snapshot";
+        metricGapLabel.textContent = "Modeled Workers in Snapshot";
       }
       if (metricUpskillLabel) {
         metricUpskillLabel.textContent = "Snapshot Year";
@@ -2363,7 +2478,7 @@
 
     const mtDemand = document.getElementById("mtDemand");
     if (mtDemand) {
-      mtDemand.textContent = Number(currentSnapshotSummary.totalDemand || 0).toLocaleString() + " workers";
+      mtDemand.textContent = Number(currentSnapshotSummary.totalDemand || 0).toLocaleString() + " modeled workers";
     }
 
     const context = document.getElementById("scenarioContext");
@@ -2603,11 +2718,294 @@
     return Runtime.filterBySearch(getDisplayOccupations(), searchQuery);
   }
 
+  function activeDimensionName() {
+    const dimension = DIMENSIONS.find(function (item) { return item.key === activeDimension; });
+    return dimension ? dimension.label : "Score";
+  }
+
+  function updateScopeOverview(occupations) {
+    const scope = occupations || getDisplayOccupations();
+    const count = document.getElementById("scopeCount");
+    const sectors = document.getElementById("scopeSectors");
+    const dataset = document.getElementById("datasetCount");
+    if (count) count.textContent = scope.length.toLocaleString();
+    if (sectors) {
+      const names = new Set(scope.map(function (occupation) { return occupation.sector || "Other"; }));
+      sectors.textContent = names.size.toLocaleString();
+    }
+    if (dataset) dataset.textContent = Number(data.total_all_occupations || 0).toLocaleString();
+
+    const plot = document.getElementById("scopePlot");
+    const key = document.getElementById("scopeKey");
+    if (!plot && !key) return;
+    const bands = Runtime.countScoreBands(scope);
+    const labels = [
+      { key: "ready", name: "H₂-ready" },
+      { key: "adjacent", name: "Adjacent" },
+      { key: "other", name: "Other" },
+      { key: "unscored", name: "Unscored" },
+    ];
+    if (plot) plot.textContent = "";
+    if (key) key.textContent = "";
+    labels.forEach(function (band) {
+      const amount = bands[band.key];
+      if (!amount) return;
+      if (plot) {
+        const segment = document.createElement("span");
+        segment.className = "scope-segment";
+        segment.dataset.band = band.key;
+        segment.style.setProperty("--share", (100 * amount / scope.length).toFixed(2) + "%");
+        segment.title = band.name + ": " + amount.toLocaleString() + " occupations";
+        plot.appendChild(segment);
+      }
+      if (key) {
+        const item = document.createElement("span");
+        item.className = "scope-key-item";
+        item.dataset.band = band.key;
+        item.textContent = band.name + " " + amount.toLocaleString();
+        key.appendChild(item);
+      }
+    });
+  }
+
+  function updateViewCopy() {
+    const title = document.getElementById("mapTitle");
+    const caption = document.getElementById("mapCaption");
+    const dimension = document.getElementById("activeDimensionLabel");
+    if (dimension) dimension.textContent = activeDimensionName();
+    updateAtlasLegend();
+    if (title) {
+      title.textContent = scenarioMode ? (gapMode ? "Supply and Demand" : "Workforce Demand") :
+        visualizationView === "list" ? "Occupations, in Focus" : "The Occupation Map";
+    }
+    if (caption) {
+      if (visualizationView === "list") {
+        caption.textContent = scenarioMode
+          ? "Ranked by modeled workforce demand." + (gapMode ? " Select a role to compare its supply estimate and gap." : " Each row shows modeled workers for one occupation.")
+          : "Ranked by " + activeDimensionName() + ". Each row shows one occupation's score out of 10.";
+      } else {
+        caption.textContent = scenarioMode
+          ? "Area shows modeled workers. Colour shows lifecycle phase." + (gapMode ? " Select a role to compare its supply estimate and gap." : " Each tile is one occupation.")
+          : "Area shows a composite score: twice H₂ adjacency, plus transition demand and skill transferability. It does not show employment. Color shows " + activeDimensionName() + ".";
+      }
+    }
+  }
+
+  function updateAtlasLegend() {
+    const legend = document.getElementById("atlasLegend");
+    if (!legend) return;
+    const labels = activeDimension === "h2_adjacency"
+      ? ["9–10 Core H₂", "7–8 Strong", "5–6 Adjacent", "3–4 Transferable", "1–2 Low relevance", "N/A"]
+      : ["9–10 score", "7–8 score", "5–6 score", "3–4 score", "1–2 score", "N/A"];
+    legend.querySelectorAll(".legend-item").forEach(function (item, index) {
+      if (labels[index] && item.lastChild && item.lastChild.nodeType === 3) {
+        item.lastChild.textContent = " " + labels[index];
+      }
+    });
+  }
+
+  function updateSelectedRows() {
+    document.querySelectorAll(".occupation-row").forEach(function (row) {
+      const selected = !!selectedOccupation && row.dataset.id === selectedOccupation.id;
+      row.classList.toggle("selected", selected);
+      row.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    document.querySelectorAll('#treemap rect[data-id]').forEach(function (cell) {
+      const selected = !!selectedOccupation && cell.dataset.id === selectedOccupation.id;
+      cell.setAttribute("aria-pressed", selected ? "true" : "false");
+      cell.classList.toggle("selected", selected);
+    });
+  }
+
+  function renderOccupationList(container, occupations) {
+    const list = document.createElement("div");
+    list.className = "occupation-list";
+    list.setAttribute("aria-label", "Occupations ranked by " + (scenarioMode ? "modeled worker demand" : activeDimensionName()));
+    const ranked = Runtime.rankOccupations(occupations, activeDimension, scenarioMode ? demandResults : null);
+    ranked.forEach(function (occupation, index) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "occupation-row";
+      row.dataset.id = occupation.id;
+      const rank = document.createElement("span");
+      rank.className = "occupation-row-rank";
+      rank.textContent = String(index + 1).padStart(2, "0");
+      const main = document.createElement("span");
+      main.className = "occupation-row-main";
+      const name = document.createElement("strong");
+      name.textContent = decodeEntities(occupation.title);
+      const sector = document.createElement("span");
+      sector.textContent = decodeEntities(occupation.sector || "Other");
+      main.append(name, sector);
+      const score = document.createElement("span");
+      score.className = "occupation-row-score";
+      const value = scenarioMode ? Number((demandResults[occupation.id] || {}).demand || 0) :
+        (occupation.scores || {})[activeDimension];
+      score.textContent = scenarioMode ? value.toLocaleString() + " modeled workers" :
+        value == null ? "Unscored" : Number(value).toFixed(1) + " /10";
+      const arrow = document.createElement("span");
+      arrow.className = "occupation-row-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      row.append(rank, main, score, arrow);
+      row.addEventListener("click", function () {
+        selectOccupation(occupation, { preserveTab: false, trigger: row });
+      });
+      list.appendChild(row);
+    });
+    container.appendChild(list);
+    updateSelectedRows();
+  }
+
+  function setupVisualizationSwitcher() {
+    document.querySelectorAll("#viewSwitcher [data-visualization]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        visualizationView = button.dataset.visualization;
+        buildTreemap();
+      });
+    });
+    const start = document.getElementById("startExploring");
+    if (start) start.addEventListener("click", function () {
+      const explorer = document.getElementById("explorer");
+      const search = document.getElementById("occupationSearch");
+      if (explorer) explorer.scrollIntoView({ behavior: Runtime.getScrollBehavior(prefersReducedMotion()), block: "start" });
+      if (search) search.focus({ preventScroll: true });
+    });
+    const close = document.getElementById("closeDetails");
+    if (close) close.addEventListener("click", function () {
+      const selectedId = selectedOccupation && selectedOccupation.id;
+      selectedOccupation = null;
+      setSidebarVisible(false);
+      close.hidden = true;
+      document.body.dataset.detailsOpen = "false";
+      updateSelectedRows();
+      d3.selectAll(".highlight-cell").classed("highlight-cell", false);
+      const origin = selectionOrigin && selectionOrigin.isConnected &&
+        selectionOrigin.getClientRects().length ? selectionOrigin :
+        selectedId && document.querySelector('#treemap [data-id="' + selectedId + '"]');
+      selectionOrigin = null;
+      if (origin) origin.focus();
+      else document.getElementById("occupationSearch").focus();
+    });
+    const advanced = document.getElementById("advancedControls");
+    if (advanced) {
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape" || !advanced.open) return;
+        const focusWasInside = advanced.contains(document.activeElement);
+        advanced.open = false;
+        if (focusWasInside) advanced.querySelector("summary").focus();
+      });
+      document.addEventListener("click", function (event) {
+        if (advanced.open && !advanced.contains(event.target)) advanced.open = false;
+      });
+    }
+  }
+
+  function renderSuggestedOccupations(occupations) {
+    const container = document.getElementById("suggestedOccupations");
+    if (!container) return;
+    const heading = container.previousElementSibling;
+    if (heading && heading.classList.contains("suggested-heading")) {
+      heading.textContent = scenarioMode
+        ? "Start with a role with the highest modeled demand"
+        : "Start with a high-relevance role";
+    }
+    container.textContent = "";
+    const ranked = Runtime.rankOccupations(occupations, "h2_adjacency", scenarioMode ? demandResults : null);
+    ranked.slice(0, 3).forEach(function (occupation) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "suggested-role";
+      button.textContent = decodeEntities(occupation.title);
+      button.addEventListener("click", function () {
+        selectOccupation(occupation, { preserveTab: false, trigger: button });
+      });
+      container.appendChild(button);
+    });
+  }
+
+  function contrastTextColour(fill) {
+    const channels = [1, 3, 5].map(function (index) {
+      const value = parseInt(fill.slice(index, index + 2), 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+    });
+    const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    const ink = 0.011;
+    return (1.05 / (luminance + 0.05)) >= ((luminance + 0.05) / (ink + 0.05)) ? "#ffffff" : "#1B1B18";
+  }
+
+  function cellFill(occupation) {
+    return scenarioMode && demandResults
+      ? phaseColour(demandResults[occupation.id])
+      : scoreColour((occupation.scores || {})[activeDimension]);
+  }
+
+  function wrapCellLabel(textElement, occupation, width, height) {
+    const title = decodeEntities(occupation.title);
+    const maxWidth = width - 12;
+    if (maxWidth < 45 || height < 25) return;
+    const words = title.split(/\s+/);
+    const lineHeight = 15;
+    const metricSpace = height >= 54 ? 20 : 0;
+    const maxLines = Math.min(3, Math.floor((height - 11 - metricSpace) / lineHeight));
+    if (maxLines < 1) return;
+    const lines = [];
+    let line = "";
+    words.forEach(function (word) {
+      const trial = line ? line + " " + word : word;
+      const estimate = trial.length * 6.8;
+      if (estimate > maxWidth && line && lines.length < maxLines - 1) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = trial;
+      }
+    });
+    if (line) lines.push(line);
+    lines.slice(0, maxLines).forEach(function (part, index) {
+      const span = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+      span.setAttribute("x", "6");
+      span.setAttribute("dy", index ? String(lineHeight) : "0");
+      span.textContent = part;
+      textElement.appendChild(span);
+      if (span.getComputedTextLength() > maxWidth) {
+        while (span.textContent.length > 1 && span.getComputedTextLength() > maxWidth) {
+          span.textContent = span.textContent.slice(0, -1);
+        }
+        if (span.textContent.length > 2) {
+          span.textContent = span.textContent.slice(0, -1) + "…";
+        }
+      }
+    });
+    if (metricSpace && lines.length < maxLines + 1) {
+      const metric = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+      metric.setAttribute("x", "6");
+      metric.setAttribute("dy", "17");
+      metric.setAttribute("font-size", "12px");
+      const value = scenarioMode ? Number((demandResults[occupation.id] || {}).demand || 0).toLocaleString() + " modeled workers" :
+        (occupation.scores || {})[activeDimension];
+      metric.textContent = scenarioMode ? value : value == null ? "Unscored" : Number(value).toFixed(1) + " /10";
+      textElement.appendChild(metric);
+      if (metric.getComputedTextLength() > maxWidth) metric.remove();
+    }
+  }
+
   function buildTreemap() {
     const container = document.getElementById("treemap");
     container.textContent = "";
 
     const displayOccupations = getRenderedOccupations();
+    const scopeOccupations = getDisplayOccupations();
+    container.dataset.view = visualizationView;
+    document.querySelectorAll("#viewSwitcher [data-visualization]").forEach(function (button) {
+      const active = button.dataset.visualization === visualizationView;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    updateScopeOverview(scopeOccupations);
+    updateViewCopy();
+    updateFilterIndicator();
+    renderSuggestedOccupations(scopeOccupations);
     const width = container.clientWidth || 900;
     const height = container.clientHeight || 500;
 
@@ -2617,6 +3015,10 @@
     }
     if (!displayOccupations.length) {
       renderTreemapEmpty(container);
+      return;
+    }
+    if (visualizationView === "list") {
+      renderOccupationList(container, displayOccupations);
       return;
     }
 
@@ -2647,13 +3049,12 @@
       })
       .sort(function (left, right) { return (right.value || 0) - (left.value || 0); });
 
-    d3.treemap().size([width, height]).padding(1).paddingTop(14).round(true)(root);
+    d3.treemap().size([width, height]).paddingInner(4).paddingOuter(4).paddingTop(24).round(true)(root);
 
     const svg = d3.select(container).append("svg")
       .attr("width", width)
       .attr("height", height)
-      .attr("tabindex", "0")
-      .attr("role", "grid")
+      .attr("role", "group")
       .attr("aria-label", "Occupation treemap");
 
     svg.selectAll(".sector-label")
@@ -2681,67 +3082,66 @@
     cells.append("rect")
       .attr("width", function (node) { return Math.max(0, node.x1 - node.x0); })
       .attr("height", function (node) { return Math.max(0, node.y1 - node.y0); })
-      .attr("fill", function (node) {
-        if (scenarioMode && demandResults) {
-          return phaseColour(demandResults[node.data.id]);
-        }
-        return scoreColour((node.data.scores || {})[activeDimension]);
-      })
+      .attr("rx", 4)
+      .attr("fill", function (node) { return cellFill(node.data); })
       .attr("data-id", function (node) { return node.data.id; })
+      .attr("role", "button")
+      .attr("tabindex", "-1")
+      .attr("aria-label", function (node) {
+        const occupation = node.data;
+        if (scenarioMode) {
+          return decodeEntities(occupation.title) + ", " +
+            Number((demandResults[occupation.id] || {}).demand || 0).toLocaleString() + " modeled workers";
+        }
+        const value = (occupation.scores || {})[activeDimension];
+        return decodeEntities(occupation.title) + ", " + activeDimensionName() + ": " +
+          (value == null ? "unscored" : Number(value).toFixed(1) + " out of 10");
+      })
       .on("mouseover", onCellHover)
       .on("mousemove", onCellMove)
       .on("mouseout", onCellOut)
       .on("click", function (event, node) {
-        selectOccupation(node.data, { preserveTab: false });
+        selectOccupation(node.data, { preserveTab: false, trigger: this });
       });
 
     cells.append("text")
       .attr("class", "cell-label")
-      .attr("x", 3)
-      .attr("y", 12)
-      .text(function (node) { return decodeEntities(node.data.title); })
+      .attr("x", 6)
+      .attr("y", 17)
+      .attr("font-size", "13px")
+      .attr("fill", function (node) { return contrastTextColour(cellFill(node.data)); })
       .each(function (node) {
-        const cellWidth = node.x1 - node.x0;
-        if (cellWidth < 40) {
-          this.textContent = "";
-          return;
-        }
-        const maxChars = Math.floor(cellWidth / 6);
-        if (this.textContent.length > maxChars) {
-          this.textContent = this.textContent.slice(0, maxChars - 1) + "...";
-        }
+        wrapCellLabel(this, node.data, node.x1 - node.x0, node.y1 - node.y0);
       });
 
-    // Roving tabindex keyboard navigation
+    // The SVG groups buttons. One actual cell remains in the tab order.
     var allRects = svg.node().querySelectorAll("rect[data-id]");
-    var focusedCellIndex = 0;
+    var focusedCellIndex = Array.prototype.findIndex.call(allRects, function (rect) {
+      return selectedOccupation && rect.dataset.id === selectedOccupation.id;
+    });
+    if (focusedCellIndex < 0) focusedCellIndex = 0;
 
     function setFocusedCell(index) {
       if (index < 0 || index >= allRects.length) return;
       if (allRects[focusedCellIndex]) {
         allRects[focusedCellIndex].setAttribute("tabindex", "-1");
-        allRects[focusedCellIndex].removeAttribute("stroke");
-        allRects[focusedCellIndex].removeAttribute("stroke-width");
       }
       focusedCellIndex = index;
       allRects[focusedCellIndex].setAttribute("tabindex", "0");
-      allRects[focusedCellIndex].setAttribute("stroke", "white");
-      allRects[focusedCellIndex].setAttribute("stroke-width", "2");
-      svg.node().setAttribute("tabindex", "-1");
       allRects[focusedCellIndex].focus();
     }
 
-    for (var ri = 0; ri < allRects.length; ri++) {
-      allRects[ri].setAttribute("tabindex", "-1");
+    if (allRects.length) {
+      allRects[focusedCellIndex].setAttribute("tabindex", "0");
     }
-
-    svg.node().addEventListener("focus", function () {
-      if (allRects.length) setFocusedCell(focusedCellIndex);
-    });
-
-    svg.node().addEventListener("focusout", function (e) {
-      if (!svg.node().contains(e.relatedTarget)) {
-        svg.node().setAttribute("tabindex", "0");
+    svg.node().addEventListener("focusin", function (event) {
+      const index = Array.prototype.indexOf.call(allRects, event.target);
+      if (index >= 0) {
+        if (index !== focusedCellIndex) {
+          allRects[focusedCellIndex].setAttribute("tabindex", "-1");
+          focusedCellIndex = index;
+          allRects[index].setAttribute("tabindex", "0");
+        }
       }
     });
 
@@ -2758,12 +3158,13 @@
         setFocusedCell(allRects.length - 1);
       } else if (e.key === "Enter" || e.key === " ") {
         var cellData = d3.select(allRects[focusedCellIndex].parentNode).datum();
-        if (cellData && cellData.data) selectOccupation(cellData.data, { preserveTab: false });
+        if (cellData && cellData.data) selectOccupation(cellData.data, { preserveTab: false, trigger: allRects[focusedCellIndex] });
       } else {
         handled = false;
       }
       if (handled) e.preventDefault();
     });
+    updateSelectedRows();
   }
 
   function onCellHover(event, node) {
@@ -2837,14 +3238,13 @@
 
   function highlightCell(targetId) {
     d3.selectAll(".highlight-cell").classed("highlight-cell", false);
-    const rect = d3.select('rect[data-id="' + targetId + '"]');
-    if (!rect.empty()) {
-      rect.classed("highlight-cell", true);
-      const node = rect.node();
-      if (node) {
-        node.scrollIntoView({ behavior: Runtime.getScrollBehavior(prefersReducedMotion()), block: "center" });
-      }
+    const target = occupationById[targetId];
+    if (!target) return;
+    const node = document.querySelector('#treemap [data-id="' + targetId + '"]');
+    if (node) {
+      node.classList.add("highlight-cell");
     }
+    selectOccupation(target, { preserveTab: false, trigger: node || selectionOrigin });
   }
 
   function renderScoreBars(occupation) {
@@ -2925,7 +3325,8 @@
         Number(((target.scores || {}).transition_demand || 0))
       ).toFixed(1);
 
-      const item = document.createElement("div");
+      const item = document.createElement("button");
+      item.type = "button";
       item.className = "upskill-item";
       const title = document.createElement("span");
       title.textContent = decodeEntities(target.title);
@@ -3223,7 +3624,16 @@
   function selectOccupation(occupation, options) {
     const config = options || {};
     selectedOccupation = occupation;
+    if (config.trigger) selectionOrigin = config.trigger;
     setSidebarVisible(true);
+    const closeDetails = document.getElementById("closeDetails");
+    if (closeDetails) closeDetails.hidden = false;
+    document.body.dataset.detailsOpen = "true";
+    updateSelectedRows();
+    if (config.trigger && global.matchMedia && global.matchMedia("(max-width: 960px)").matches) {
+      const sidebar = document.getElementById("sidebar");
+      if (sidebar) sidebar.scrollIntoView({ behavior: Runtime.getScrollBehavior(prefersReducedMotion()), block: "start" });
+    }
     if (!config.preserveTab) {
       setSidebarTab(config.tab || "overview");
     } else {
@@ -3234,7 +3644,12 @@
     if (sidebarHeader) {
       sidebarHeader.style.borderLeftColor = scoreColour((occupation.scores || {}).h2_adjacency);
     }
-    document.getElementById("sbTitle").textContent = decodeEntities(occupation.title);
+    const title = document.getElementById("sbTitle");
+    title.textContent = decodeEntities(occupation.title);
+    if (config.trigger) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
     document.getElementById("sbSector").textContent = decodeEntities(occupation.sector);
     document.getElementById("sbNco").textContent = occupation.nco_code || "";
     document.getElementById("sbEdu").textContent = decodeEntities(occupation.education_req || "");
@@ -3280,20 +3695,6 @@
     }
   }
 
-  function recolourTreemap() {
-    d3.selectAll("#treemap rect[data-id]").attr("fill", function () {
-      const occupationId = this.getAttribute("data-id");
-      if (scenarioMode && demandResults) {
-        return phaseColour(demandResults[occupationId]);
-      }
-      const occupation = occupationById[occupationId];
-      if (!occupation) {
-        return NULL_COLOUR;
-      }
-      return scoreColour((occupation.scores || {})[activeDimension]);
-    });
-  }
-
   function setupDimensionPills() {
     document.querySelectorAll(".pill[data-dim]").forEach(function (button) {
       button.addEventListener("click", function () {
@@ -3302,7 +3703,7 @@
         });
         button.classList.add("active");
         activeDimension = button.dataset.dim;
-        recolourTreemap();
+        buildTreemap();
         dismissLensOnFilterChange();
       });
     });
@@ -3736,21 +4137,7 @@
     if (!gapMode || !gapResults) {
       return null;
     }
-    let supplyTotal = 0;
-    let demandTotal = 0;
-    let gapTotal = 0;
-    for (let i = 0; i < occupations.length; i += 1) {
-      const record = gapResults[occupations[i].id];
-      if (!record) {
-        continue;
-      }
-      demandTotal += Number(record.demand || 0);
-      if (record.supply != null) {
-        supplyTotal += Number(record.supply || 0);
-        gapTotal += Number(record.gap || 0);
-      }
-    }
-    return { supply_total: supplyTotal, demand_total: demandTotal, gap_total: gapTotal };
+    return Runtime.summarizeBriefingGaps(occupations, gapResults);
   }
 
   function collectBriefingPathways(occupations) {
@@ -3777,6 +4164,20 @@
   function collectBriefingInput() {
     const occupations = getDisplayOccupations();
     const scenario = getActiveScenario();
+    const regionLabel = scenarioMode ? Runtime.toRegionLabel(selectedRegionValue, clustersData) : "All India (National)";
+    const sectorSelect = document.getElementById("sectorFilter");
+    const showGhostsControl = document.getElementById("showGhosts");
+    const scopeDetails = {
+      mode: activeMode,
+      viewTier: viewTier,
+      scopeCount: occupations.length,
+      totalOccupationCount: data && data.total_all_occupations,
+      sectorName: !scenarioMode && data !== filteredData && sectorSelect ? sectorSelect.value : "",
+      lensName: !scenarioMode && data !== filteredData && activeLens && !lensBannerDismissed ? activeLens.lens : "",
+      showGhosts: !!(showGhostsControl && showGhostsControl.checked),
+      regionLabel: regionLabel,
+      year: selectedYear,
+    };
     const updated = data && data.last_updated ? new Date(data.last_updated) : null;
     const datasetUpdatedLabel = updated
       ? updated.toLocaleDateString("en-US", { month: "long", year: "numeric" })
@@ -3784,12 +4185,28 @@
 
     return {
       scenario: scenario ? { id: scenario.id, label: scenario.name } : {},
+      targetMt: scenarioTarget,
+      targetCustomized: !!scenarioMode && !!scenario && scenarioTarget !== Number(scenario.target_mt),
       datasetVersion: (data && data.dataset_version) || "",
       datasetUpdatedLabel: datasetUpdatedLabel,
-      regionLabel: Runtime.toRegionLabel(selectedRegionValue, clustersData),
+      regionLabel: regionLabel,
       year: selectedYear,
       mode: activeMode,
+      viewTier: viewTier,
       pageBaseUri: document.baseURI || BASE_URL,
+      scopeCount: occupations.length,
+      scopeLabel: Runtime.buildBriefingScopeLabel(scopeDetails),
+      totalOccupationCount: scopeDetails.totalOccupationCount,
+      sectorCount: new Set(occupations.map(function (occupation) { return occupation.sector; })).size,
+      h2ReadyCount: Runtime.countScoreBands(occupations).ready,
+      occupationRows: Runtime.rankOccupations(occupations, "h2_adjacency").map(function (occupation) {
+        return {
+          title: decodeEntities(occupation.title),
+          nco_code: occupation.nco_code,
+          sector: decodeEntities(occupation.sector),
+          h2_adjacency: (occupation.scores || {}).h2_adjacency,
+        };
+      }),
       demandRows: collectBriefingDemandRows(occupations),
       phaseTotals: currentSnapshotSummary.byPhase || {},
       gapSummary: collectBriefingGapSummary(occupations),
@@ -3797,163 +4214,30 @@
     };
   }
 
-  function appendBriefingRow(tbody, cells) {
-    const tr = document.createElement("tr");
-    for (let i = 0; i < cells.length; i += 1) {
-      const td = document.createElement("td");
-      td.textContent = cells[i];
-      tr.appendChild(td);
-    }
-    tbody.appendChild(tr);
-  }
-
-  function appendBriefingTableHead(table, labels) {
-    const thead = document.createElement("thead");
-    const row = document.createElement("tr");
-    labels.forEach(function (label) {
-      const th = document.createElement("th");
-      th.textContent = label;
-      row.appendChild(th);
-    });
-    thead.appendChild(row);
-    table.appendChild(thead);
-  }
-
-  function renderBriefingSheet(model) {
-    const sheet = document.getElementById("briefingSheet");
-    if (!sheet) {
-      return;
-    }
-    sheet.textContent = "";
-
-    const heading = document.createElement("h1");
-    heading.textContent = model.title;
-    sheet.appendChild(heading);
-
-    const subtitle = document.createElement("p");
-    subtitle.className = "briefing-subtitle";
-    subtitle.textContent = model.subtitle;
-    sheet.appendChild(subtitle);
-
-    const generated = document.createElement("p");
-    generated.className = "briefing-generated";
-    generated.textContent = model.generatedLine;
-    sheet.appendChild(generated);
-
-    const demandTable = document.createElement("table");
-    demandTable.className = "briefing-table briefing-demand-table";
-    const demandCaption = document.createElement("caption");
-    demandCaption.textContent = model.demandOmittedCount > 0
-      ? "Top " + model.demandRows.length + " occupations by demand (" + model.demandOmittedCount + " more not shown)"
-      : "Occupations by demand";
-    demandTable.appendChild(demandCaption);
-    appendBriefingTableHead(demandTable, ["Occupation", "NCO code", "Demand", "Dominant phase"]);
-    const demandBody = document.createElement("tbody");
-    model.demandRows.forEach(function (row) {
-      appendBriefingRow(demandBody, [row.title, row.nco_code, row.demand.toLocaleString(), row.phase_dominant]);
-    });
-    demandTable.appendChild(demandBody);
-    sheet.appendChild(demandTable);
-
-    const phaseTable = document.createElement("table");
-    phaseTable.className = "briefing-table briefing-phase-table";
-    const phaseCaption = document.createElement("caption");
-    phaseCaption.textContent = "Phase totals";
-    phaseTable.appendChild(phaseCaption);
-    appendBriefingTableHead(phaseTable, ["Phase", "Headcount"]);
-    const phaseBody = document.createElement("tbody");
-    model.phaseTotals.forEach(function (entry) {
-      appendBriefingRow(phaseBody, [entry.phase, entry.headcount.toLocaleString()]);
-    });
-    phaseTable.appendChild(phaseBody);
-    sheet.appendChild(phaseTable);
-
-    if (model.gapSummary) {
-      const gapHeading = document.createElement("h2");
-      gapHeading.textContent = "Gap summary";
-      sheet.appendChild(gapHeading);
-
-      const dl = document.createElement("dl");
-      dl.className = "briefing-gap-summary";
-      [
-        ["Total supply", model.gapSummary.supply_total.toLocaleString()],
-        ["Total demand", model.gapSummary.demand_total.toLocaleString()],
-        ["Total gap", model.gapSummary.gap_total.toLocaleString()],
-        ["Caveat", model.gapSummary.caveat],
-      ].forEach(function (entry) {
-        const dt = document.createElement("dt");
-        dt.textContent = entry[0];
-        const dd = document.createElement("dd");
-        dd.textContent = entry[1];
-        dl.appendChild(dt);
-        dl.appendChild(dd);
-      });
-      sheet.appendChild(dl);
-    }
-
-    if (model.pathwayHighlights.length) {
-      const pathwayTable = document.createElement("table");
-      pathwayTable.className = "briefing-table briefing-pathways-table";
-      const pathwayCaption = document.createElement("caption");
-      pathwayCaption.textContent = "Top reskilling pathways";
-      pathwayTable.appendChild(pathwayCaption);
-      appendBriefingTableHead(pathwayTable, ["From", "To", "Months", "Skill overlap"]);
-      const pathwayBody = document.createElement("tbody");
-      model.pathwayHighlights.forEach(function (pathway) {
-        appendBriefingRow(pathwayBody, [
-          pathway.source_title,
-          pathway.target_title,
-          pathway.months,
-          Math.round(pathway.overlap * 100) + "%",
-        ]);
-      });
-      pathwayTable.appendChild(pathwayBody);
-      sheet.appendChild(pathwayTable);
-    }
-
-    const citation = document.createElement("p");
-    citation.className = "briefing-citation";
-    citation.textContent = model.citationLine;
-    sheet.appendChild(citation);
-
-    const methodology = document.createElement("p");
-    methodology.className = "briefing-methodology";
-    const methodologyLink = document.createElement("a");
-    methodologyLink.href = model.methodologyUrl;
-    methodologyLink.textContent = "Full methodology";
-    methodology.appendChild(methodologyLink);
-    sheet.appendChild(methodology);
-  }
-
-  let briefingAfterPrintHandler = null;
+  let reportScrollY = 0;
 
   function hideBriefing() {
-    const sheet = document.getElementById("briefingSheet");
-    if (!sheet) {
-      return;
-    }
-    sheet.hidden = true;
-    sheet.setAttribute("aria-hidden", "true");
-    if (briefingAfterPrintHandler) {
-      global.removeEventListener("afterprint", briefingAfterPrintHandler);
-      briefingAfterPrintHandler = null;
-    }
+    document.getElementById("briefingSheet").hidden = true;
+    document.getElementById("briefingSheet").setAttribute("aria-hidden", "true");
+    document.getElementById("reportToolbar").hidden = true;
+    delete document.body.dataset.reportOpen;
+    document.getElementById("downloadBtn").focus({ preventScroll: true });
+    global.scrollTo({ top: reportScrollY, behavior: "instant" });
   }
 
   function showBriefing() {
     const sheet = document.getElementById("briefingSheet");
-    if (!sheet) {
-      return;
-    }
     const model = Runtime.buildBriefingModel(collectBriefingInput());
-    renderBriefingSheet(model);
+    global.AtlasBriefing.render(sheet, model);
+    reportScrollY = global.scrollY;
     sheet.hidden = false;
     sheet.setAttribute("aria-hidden", "false");
-    briefingAfterPrintHandler = function () {
-      hideBriefing();
-    };
-    global.addEventListener("afterprint", briefingAfterPrintHandler, { once: true });
-    global.print();
+    document.getElementById("reportToolbar").hidden = false;
+    document.body.dataset.reportOpen = "true";
+    global.scrollTo({ top: 0, behavior: "instant" });
+    const heading = sheet.querySelector("h1");
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
   }
 
   async function downloadStateSummary() {
@@ -3976,18 +4260,38 @@
   function setupDownloads() {
     const button = document.getElementById("downloadBtn");
     const menu = document.getElementById("downloadMenu");
+    document.getElementById("closeReport").addEventListener("click", hideBriefing);
+    document.getElementById("printReport").addEventListener("click", async function () {
+      if (document.fonts) await document.fonts.ready;
+      global.print();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && document.body.dataset.reportOpen === "true") hideBriefing();
+    });
+
+    function setMenuOpen(open) {
+      menu.classList.toggle("open", open);
+      menu.inert = !open;
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    }
 
     button.addEventListener("click", function (event) {
       event.stopPropagation();
-      menu.classList.toggle("open");
+      setMenuOpen(!menu.classList.contains("open"));
     });
     document.addEventListener("click", function () {
-      menu.classList.remove("open");
+      setMenuOpen(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && menu.classList.contains("open")) {
+        setMenuOpen(false);
+        button.focus();
+      }
     });
 
     document.getElementById("dlView").addEventListener("click", async function (event) {
       event.preventDefault();
-      menu.classList.remove("open");
+      setMenuOpen(false);
       const link = event.currentTarget;
       const originalLabel = link.textContent;
       link.textContent = "Preparing current view...";
@@ -4009,7 +4313,7 @@
     document.getElementById("dlSnapshot").addEventListener("click", async function (event) {
       event.preventDefault();
       const link = event.currentTarget;
-      menu.classList.remove("open");
+      setMenuOpen(false);
       const originalLabel = link.textContent;
       link.textContent = "Preparing full snapshot...";
       link.classList.add("busy");
@@ -4024,7 +4328,7 @@
     document.getElementById("dlStateSummary").addEventListener("click", async function (event) {
       event.preventDefault();
       const link = event.currentTarget;
-      menu.classList.remove("open");
+      setMenuOpen(false);
       const originalLabel = link.textContent;
       link.textContent = "Preparing state summary...";
       link.classList.add("busy");
@@ -4038,7 +4342,7 @@
 
     document.getElementById("dlFull").addEventListener("click", async function (event) {
       event.preventDefault();
-      menu.classList.remove("open");
+      setMenuOpen(false);
       const link = event.currentTarget;
       const originalLabel = link.textContent;
       link.textContent = "Preparing full export...";
@@ -4055,7 +4359,7 @@
 
     document.getElementById("dlH2").addEventListener("click", async function (event) {
       event.preventDefault();
-      menu.classList.remove("open");
+      setMenuOpen(false);
       const payload = rawOccupationCsvRows((await loadAllData()).occupations.filter(function (occupation) {
         return Number(((occupation.scores || {}).h2_adjacency || 0)) >= 7;
       }));
@@ -4065,7 +4369,7 @@
 
     document.getElementById("dlBriefing").addEventListener("click", function (event) {
       event.preventDefault();
-      menu.classList.remove("open");
+      setMenuOpen(false);
       showBriefing();
     });
   }
@@ -4074,18 +4378,23 @@
     activeMode = mode;
     scenarioMode = mode === "scenario" || mode === "gap";
     gapMode = mode === "gap";
+    document.body.dataset.mode = mode;
 
     dismissLensOnFilterChange();
 
     document.querySelectorAll(".mode-btn").forEach(function (button) {
-      button.classList.toggle("active", button.dataset.mode === mode);
+      const active = button.dataset.mode === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
     document.getElementById("scenarioBar").style.display = scenarioMode ? "block" : "none";
     document.getElementById("atlasLegend").style.display = mode === "atlas" ? "flex" : "none";
-    document.getElementById("scenarioLegend").style.display = mode === "scenario" ? "flex" : "none";
-    document.getElementById("gapLegend").style.display = gapMode ? "flex" : "none";
+    document.getElementById("scenarioLegend").style.display = scenarioMode ? "flex" : "none";
+    document.getElementById("gapLegend").style.display = "none";
 
+    const advancedControls = document.getElementById("advancedControls");
+    if (advancedControls) advancedControls.hidden = scenarioMode;
     const controls = document.querySelector(".controls");
     if (controls) {
       const pills = controls.querySelector(".pills");
@@ -4248,6 +4557,14 @@
         loadPathways(),
       ]);
 
+      document.body.dataset.mode = activeMode;
+      document.body.dataset.detailsOpen = "false";
+      visualizationView = typeof global.matchMedia === "function" &&
+        global.matchMedia("(max-width: 640px)").matches ? "list" : "map";
+      document.querySelectorAll(".mode-btn").forEach(function (button) {
+        button.setAttribute("aria-pressed", button.dataset.mode === activeMode ? "true" : "false");
+      });
+
       var lensInfo = parseLensParam();
       if (lensInfo) {
         applyLensFilter(lensInfo);
@@ -4272,6 +4589,7 @@
       setupSectorToggle();
       setupSectorFilter();
       setupSearch();
+      setupVisualizationSwitcher();
       setupGapNote();
       setupDownloads();
 

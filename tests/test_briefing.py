@@ -6,6 +6,7 @@ import subprocess
 
 PROJECT_ROOT = os.path.join(os.path.dirname(__file__), "..")
 BRIEFING_SCRIPT = os.path.join(PROJECT_ROOT, "tests", "briefing_check.js")
+RENDER_SCRIPT = os.path.join(PROJECT_ROOT, "tests", "briefing_render_check.js")
 
 MODEL_FIELDS = [
     "title",
@@ -30,6 +31,13 @@ def _run_briefing(input_payload):
     )
     assert result.returncode == 0, f"JS engine failed: {result.stderr}"
     return json.loads(result.stdout)
+
+
+def test_briefing_renderer_handles_scope_and_gap_coverage():
+    result = subprocess.run(
+        ["node", RENDER_SCRIPT], capture_output=True, text=True, cwd=PROJECT_ROOT,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def _base_input(mode="scenario", gap_summary=None):
@@ -121,6 +129,37 @@ def test_briefing_gap_summary_present_in_gap_mode():
 def test_briefing_citation_line_contains_dataset_version():
     model = _run_briefing(_base_input())
     assert "1.4.3.2" in model["citationLine"]
+
+
+def test_atlas_briefing_omits_inactive_scenario_and_year():
+    model = _run_briefing(_base_input(mode="atlas"))
+    assert model["mode"] == "atlas"
+    assert model["scenarioLabel"] == ""
+    assert model["year"] == ""
+    assert model["targetMt"] is None
+    assert "Core Scenario" not in model["subtitle"]
+    assert "2030" not in model["subtitle"]
+
+
+def test_briefing_keeps_actual_target_separate_from_preset_label():
+    payload = _base_input(mode="scenario")
+    payload["scenario"] = {"id": "mixed-5mt", "label": "5 MT by 2030 (Mixed)"}
+    payload["targetMt"] = 10
+    model = _run_briefing(payload)
+    assert model["targetMt"] == 10
+    assert model["scenarioLabel"] == "5 MT by 2030 (Mixed)"
+
+
+def test_briefing_preserves_scope_and_canonical_source_link():
+    payload = _base_input(mode="atlas")
+    payload.update(scopeCount=64, sectorCount=10, h2ReadyCount=5,
+                   occupationRows=[{"title": "Operator", "nco_code": "3133.0100",
+                                    "sector": "Chemical", "h2_adjacency": 7.5}])
+    payload["pageBaseUri"] = "http://localhost:8082/workforce-atlas/"
+    model = _run_briefing(payload)
+    assert (model["scopeCount"], model["sectorCount"], model["h2ReadyCount"]) == (64, 10, 5)
+    assert model["occupationRows"] == payload["occupationRows"]
+    assert model["methodologyUrl"] == "https://hygoat.in/workforce-atlas/methodology/"
 
 
 def test_briefing_pathway_highlights_capped_at_5():

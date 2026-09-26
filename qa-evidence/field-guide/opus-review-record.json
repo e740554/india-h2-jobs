@@ -1,0 +1,41 @@
+{
+  "date": "2026-09-26",
+  "baseline": "6c587d1812699dcb9dc6920043f84202beb199d4",
+  "requested_model": "claude-opus-5-5",
+  "returned_models": [
+    "claude-opus-5-5"
+  ],
+  "claude_code_version": "2.1.283",
+  "threshold": "P0-P2; maximum 12 findings; one read-only investigation pass",
+  "evidence_pass": {
+    "status": "error_max_turns",
+    "max_turns": 24,
+    "tools": [
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "permission_mode": "plan",
+    "permission_denials": []
+  },
+  "finalization": {
+    "status": "success",
+    "tools": [],
+    "evidence": "Collected source and image tool results from the evidence pass"
+  },
+  "implementation_files_hashed": 58,
+  "implementation_files_changed_during_review": [],
+  "raw_report_sha256": "82a26117b440150a6dfa0c2636c76249556ecacf1e10f614352a6beb2e8d0a90",
+  "verified_verdict": "NO-SHIP",
+  "confirmed_p0": 0,
+  "confirmed_p1": 0,
+  "confirmed_p2": 5,
+  "additional_release_gap": "Native Chrome Save as PDF pagination remains unverified",
+  "verification": [
+    "Affected Python tests passed",
+    "Three generated JavaScript files passed node --check",
+    "Targeted Chrome UI checks",
+    "Reference PDF page inspection"
+  ],
+  "scope": "Review evidence only; no implementation fixes, dataset replacement, commits, pushes, or deployment"
+}

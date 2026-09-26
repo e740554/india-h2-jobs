@@ -68,28 +68,35 @@ TEMPLATE_FILE = os.path.join(WEB_DIR, "main.js.template")
 STATIC_PUBLIC_FILES = [
     ".nojekyll",
     "style.css",
+    "field-guide.css",
+    "motion.css",
+    "motion.js",
+    "briefing.css",
+    "briefing.js",
+    "fonts.css",
+    "font-licenses.txt",
     "hygoat-logo.svg",
     "vendor/d3.v7.9.0.min.js",
 ]
 # Pre-expanded blocks used as variable values in page templates.
 # Kept as module-level constants so they are written once, not copy-pasted.
 _MODE_TOGGLE_BLOCK = """\
-      <div class="mode-toggle" id="modeToggle">
-        <button class="mode-btn active" data-mode="atlas">Atlas</button>
-        <button class="mode-btn" data-mode="scenario">Scenario</button>
-        <button class="mode-btn" data-mode="gap">Gap</button>
+      <div class="mode-toggle" id="modeToggle" role="group" aria-label="Explore the workforce">
+        <button class="mode-btn active" data-mode="atlas" aria-pressed="true">Explore Roles</button>
+        <button class="mode-btn" data-mode="scenario" aria-pressed="false">Model Demand</button>
+        <button class="mode-btn" data-mode="gap" aria-pressed="false">Compare Supply</button>
       </div>"""
 
 _DOWNLOAD_BLOCK = """\
       <div class="download-dropdown">
-        <button class="btn-download" id="downloadBtn">&#x2B07; Download CSV &#x25BE;</button>
+        <button class="btn-download" id="downloadBtn" aria-expanded="false" aria-controls="downloadMenu">Export <span aria-hidden="true">↗</span></button>
         <div class="dropdown-menu" id="downloadMenu">
           <a href="#" id="dlView">Current View Snapshot (CSV)</a>
           <a href="#" id="dlSnapshot">Full Scenario Snapshot (CSV)</a>
           <a href="#" id="dlStateSummary">State Summary (CSV)</a>
           <a href="#" id="dlFull">All Scored Occupations (CSV)</a>
           <a href="#" id="dlH2">H2-Ready Occupations (CSV)</a>
-          <a href="#" id="dlBriefing">Briefing (print)</a>
+          <a href="#" id="dlBriefing">Workforce Briefing (PDF / Print)</a>
         </div>
       </div>"""
 
@@ -123,6 +130,7 @@ PAGE_VARS = {
         "dataset_updated_label": DATASET_UPDATED_LABEL,
     },
     "about/index.html": {
+        "dataset_version": DATASET_VERSION,
         "rel_root": "..",
         "aria_atlas": "",
         "aria_methodology": "",

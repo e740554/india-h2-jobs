@@ -5,6 +5,7 @@ import json
 import sys
 import os
 import tempfile
+import re
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -472,8 +473,7 @@ def test_methodology_page_has_stylesheet_link():
     path = os.path.join(DOCS_DIR, "methodology", "index.html")
     assert os.path.exists(path), f"Expected {path} to exist"
     content = open(path, "r", encoding="utf-8").read()
-    assert "<link rel=\"stylesheet\" href=\"../style.css\">" in content or \
-           "href=\"../style.css\"" in content, \
+    assert re.search(r'href="\.\./style\.css(?:\?v=[0-9.]+)?"', content), \
         "methodology/index.html must link to ../style.css"
 
 
@@ -482,8 +482,7 @@ def test_about_page_has_stylesheet_link():
     path = os.path.join(DOCS_DIR, "about", "index.html")
     assert os.path.exists(path), f"Expected {path} to exist"
     content = open(path, "r", encoding="utf-8").read()
-    assert "<link rel=\"stylesheet\" href=\"../style.css\">" in content or \
-           "href=\"../style.css\"" in content, \
+    assert re.search(r'href="\.\./style\.css(?:\?v=[0-9.]+)?"', content), \
         "about/index.html must link to ../style.css"
 
 

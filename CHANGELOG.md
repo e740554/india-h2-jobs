@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0.0] - 2026-09-26
+
+HyGOAT Field Guide release. The Atlas presents occupation scores, modeled demand, and supply estimates with clearer scope and units. Occupation data, scores, scenario coefficients, and PLFS source inputs remain unchanged.
+
+### Added
+- Ranked List view alongside the occupation Map, with responsive defaults, role suggestions, and explicit scope counts.
+- HyGOAT report preview with self-hosted Mukta and JetBrains Mono, branded page footers, page numbers, repeated table headers, and pagination rules that keep section headings with content.
+- Input-aware navigation motion with reduced-motion support.
+
+### Changed
+- Refined the interface with HyGOAT colors, typography, compact controls, and progressive disclosure.
+- Rewrote the methodology in plain language, identifying AI-generated scores and distinguishing them from modeled workers and allocated supply.
+- Reports record the selected scope, dataset version, geography, year, actual target, and customized scenario presets.
+
+### Fixed
+- Map selection remains visible after selection and redraw; scenario suggestions describe their modeled-demand ranking.
+- Gap reports identify surplus or shortage and retain occupation shortages separately from the net balance.
+- Gap totals use the same covered population. Uncovered demand remains separate and unavailable supply does not become a balanced zero.
+- Print sheets use a consistent white page with HyGOAT color accents.
+
+### Verification
+- Added regression coverage for report rendering, scope metadata, customized targets, selection state, and mixed or absent supply coverage.
+- Release evidence is recorded in `qa-evidence/field-guide/`.
+
 ## [1.4.5.0] - 2026-07-28
 
 Usability release. The data model and runtime were mature; the interaction layer had not kept pace. Closes the largest gap -- there was no way to find a named occupation -- plus the accessibility and copy defects found alongside it.

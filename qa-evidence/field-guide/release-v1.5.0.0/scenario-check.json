@@ -1,0 +1,192 @@
+{
+  "pdf": "scenario.pdf",
+  "producer": "Skia/PDF m153",
+  "pages": 2,
+  "fonts": [
+    "AAAAAA+JetBrainsMono-Regular",
+    "BAAAAA+Mukta-Bold",
+    "CAAAAA+Consolas",
+    "DAAAAA+Mukta-Regular",
+    "EAAAAA+Mukta-SemiBold"
+  ],
+  "tables": [
+    {
+      "table": 1,
+      "rows": 15,
+      "pages": [
+        1
+      ]
+    },
+    {
+      "table": 2,
+      "rows": 5,
+      "pages": [
+        2
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "check": "page 1: A4 portrait",
+      "passed": true
+    },
+    {
+      "check": "page 1: complete branded footer",
+      "passed": true
+    },
+    {
+      "check": "page 1: page counter",
+      "passed": true
+    },
+    {
+      "check": "page 1: text inside page bounds",
+      "passed": true
+    },
+    {
+      "check": "page 2: A4 portrait",
+      "passed": true
+    },
+    {
+      "check": "page 2: complete branded footer",
+      "passed": true
+    },
+    {
+      "check": "page 2: page counter",
+      "passed": true
+    },
+    {
+      "check": "page 2: text inside page bounds",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 1: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 2: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 3: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 4: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 5: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 6: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 7: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 8: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 9: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 10: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 11: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 12: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 13: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 14: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1, row 15: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 1: header repeats on every table page",
+      "passed": true
+    },
+    {
+      "check": "table 1: note stays with last row",
+      "passed": true
+    },
+    {
+      "check": "table 2, row 1: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 2, row 2: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 2, row 3: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 2, row 4: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 2, row 5: complete row on one page",
+      "passed": true
+    },
+    {
+      "check": "table 2: header repeats on every table page",
+      "passed": true
+    },
+    {
+      "check": "section Workforce demand: heading and opening content stay together",
+      "passed": true
+    },
+    {
+      "check": "section Reskilling pathways: heading and opening content stay together",
+      "passed": true
+    },
+    {
+      "check": "section Reskilling pathways: compact section stays together",
+      "passed": true
+    },
+    {
+      "check": "subheading Top occupations by modeled demand: opening content on same page",
+      "passed": true
+    },
+    {
+      "check": "subheading Lifecycle phase totals: opening content on same page",
+      "passed": true
+    },
+    {
+      "check": "notes: complete section on one page",
+      "passed": true
+    },
+    {
+      "check": "clickable methodology link",
+      "passed": true
+    },
+    {
+      "check": "Mukta embedded",
+      "passed": true
+    },
+    {
+      "check": "JetBrains Mono embedded",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "passed": true
+}

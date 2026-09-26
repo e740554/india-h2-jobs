@@ -1,0 +1,39 @@
+/* Emil design engineering: feedback, spatial consistency, and state indication. */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.field-guide .mode-toggle { position: relative; }
+.field-guide .mode-toggle.has-indicator .mode-btn { border-bottom-color: transparent; }
+.mode-indicator { position: absolute; bottom: -1px; left: 0; width: 1px; height: 2px; background: var(--color-hy-dark); transform-origin: left center; pointer-events: none; transition: transform 200ms var(--ease-out); }
+
+.field-guide .dropdown-menu { display: block; visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(-4px) scale(.97); transform-origin: top right; transition: opacity 150ms var(--ease-out), transform 180ms var(--ease-out), visibility 0s linear 180ms; }
+.field-guide .dropdown-menu.open { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
+.field-guide .advanced-controls summary > svg { transition: transform 160ms var(--ease-out); }
+.field-guide :is(.btn-download, .btn-toggle, .pill, .view-switcher button, .suggested-role, .explore-link) { transition: transform 160ms var(--ease-out); }
+html:not([data-input='keyboard']) .field-guide :is(.btn-download, .btn-toggle, .pill, .view-switcher button, .suggested-role, .explore-link):active { transform: scale(.97); }
+.field-guide .mode-btn:active { transform: none; }
+.field-guide .score-bar-fill, .field-guide #treemap rect { transition: none; }
+.field-guide .highlight-cell { animation: none; stroke: var(--color-hy-dark); stroke-width: 3; }
+.field-guide .occupation-row.highlight-cell { box-shadow: inset 3px 0 var(--color-hy-dark); }
+
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-input='keyboard']) .explore-link:hover span { transform: translate(3px, 3px); }
+}
+@keyframes guide-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-copy { animation: guide-arrive 300ms var(--ease-out) both; }
+  .scope-overview { animation: guide-arrive 300ms var(--ease-out) 50ms both; }
+}
+/* Keyboard entry cancels motion immediately, including an in-flight transition. */
+html[data-input='keyboard'] { scroll-behavior: auto; }
+html[data-input='keyboard'] *, html[data-input='keyboard'] *::before, html[data-input='keyboard'] *::after { animation: none !important; transition: none !important; }
+html[data-input='keyboard'] .field-guide :is(.btn-download, .btn-toggle, .pill, .view-switcher button, .suggested-role, .explore-link):active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .field-guide :is(.btn-download, .btn-toggle, .pill, .view-switcher button, .suggested-role, .explore-link):active, .explore-link:hover span { transform: none !important; }
+}
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

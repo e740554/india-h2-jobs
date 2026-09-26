@@ -1,0 +1,444 @@
+/* HyGOAT Workforce Briefing. Scoped to the preview and print sheet. */
+  #briefingSheet[hidden] { display: none !important; }
+
+  #briefingSheet {
+    display: block;
+    width: min(210mm, 100%);
+    min-height: 297mm;
+    margin: 24px auto;
+    padding: 18mm 16mm;
+    background: #FAFAF8;
+    color: #1B1B18;
+    font-family: 'Mukta', sans-serif;
+    font-size: 9pt;
+    line-height: 1.34;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #briefingSheet *,
+  #briefingSheet *::before,
+  #briefingSheet *::after { box-sizing: border-box; }
+
+  #briefingSheet p,
+  #briefingSheet dl { margin: 0; }
+
+  #briefingSheet p { orphans: 3; widows: 3; }
+
+  #briefingSheet .report-masthead {
+    border-bottom: 1.2pt solid #00994C;
+    padding: 0 0 5mm;
+    margin: 0 0 5mm;
+    break-inside: avoid;
+  }
+
+  #briefingSheet .report-masthead-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 0.4pt solid #E8E6DF;
+    padding-bottom: 2mm;
+    margin-bottom: 5mm;
+  }
+
+  #briefingSheet .report-brand {
+    display: inline-flex;
+    white-space: nowrap;
+    gap: 0;
+    font-family: 'Mukta', sans-serif;
+    font-size: 18pt;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  #briefingSheet .report-brand-hy { color: #00994C; }
+  #briefingSheet .report-brand-goat { color: #FF8A00; }
+
+  #briefingSheet .report-edition,
+  #briefingSheet .report-eyebrow,
+  #briefingSheet .report-section-kicker,
+  #briefingSheet .report-provenance,
+  #briefingSheet .report-meta dt,
+  #briefingSheet .report-generated {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.3pt;
+    letter-spacing: 0.01em;
+  }
+
+  #briefingSheet .report-edition,
+  #briefingSheet .report-eyebrow,
+  #briefingSheet .report-provenance { color: #46453F; }
+
+  #briefingSheet .report-eyebrow {
+    margin-bottom: 1.2mm;
+    text-transform: uppercase;
+  }
+
+  #briefingSheet .report-title {
+    margin: 0;
+    color: #1B1B18;
+    font-family: 'Mukta', sans-serif;
+    font-size: 27pt;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+
+  #briefingSheet .report-deck {
+    margin: 2mm 0 4mm;
+    color: #46453F;
+    font-size: 10.5pt;
+  }
+
+  #briefingSheet .report-meta {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 2fr .8fr .7fr;
+    gap: 3mm;
+    margin-bottom: 3.5mm;
+  }
+
+  #briefingSheet .report-meta-item {
+    min-width: 0;
+    border-left: 1pt solid #E8E6DF;
+    padding-left: 2.5mm;
+  }
+
+  #briefingSheet .report-meta dt {
+    color: #46453F;
+    text-transform: uppercase;
+  }
+
+  #briefingSheet .report-meta dd {
+    margin: 0.6mm 0 0;
+    color: #1B1B18;
+    font-size: 9.2pt;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  #briefingSheet .report-scope {
+    display: flex;
+    gap: 4mm;
+    border-top: 0.4pt solid #E8E6DF;
+    padding-top: 2mm;
+  }
+
+  #briefingSheet .report-scope-label {
+    min-width: 21mm;
+    color: #46453F;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.3pt;
+    text-transform: uppercase;
+  }
+
+  #briefingSheet .report-scope-value {
+    color: #1B1B18;
+    font-size: 8.7pt;
+    font-weight: 600;
+  }
+
+  #briefingSheet .report-numbers {
+    display: flex;
+    border-bottom: 0.5pt solid #E8E6DF;
+    padding: 0 0 4mm;
+    margin-bottom: 2.5mm;
+    break-inside: avoid;
+  }
+
+  #briefingSheet .report-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #briefingSheet .report-number {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-right: 3mm;
+  }
+
+  #briefingSheet .report-number + .report-number {
+    border-left: 0.5pt solid #E8E6DF;
+    padding-left: 4mm;
+  }
+
+  #briefingSheet .report-number-value {
+    display: block;
+    color: #1B1B18;
+    font-size: 22pt;
+    font-weight: 700;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #briefingSheet .report-number-label {
+    display: block;
+    margin-top: 1mm;
+    color: #46453F;
+    font-size: 8pt;
+  }
+
+  #briefingSheet .report-context,
+  #briefingSheet .report-section-intro,
+  #briefingSheet .report-table-note,
+  #briefingSheet .report-caveat,
+  #briefingSheet .report-empty {
+    color: #46453F;
+    font-size: 8.2pt;
+  }
+
+  #briefingSheet .report-context { margin-bottom: 5mm; }
+
+  #briefingSheet .report-section {
+    margin: 0 0 6mm;
+  }
+
+  #briefingSheet .report-section-compact {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  #briefingSheet .report-section-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 4mm;
+    border-top: 0.6pt solid #00994C;
+    padding-top: 2mm;
+    margin-bottom: 1.5mm;
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  #briefingSheet .report-section-kicker {
+    min-width: 31mm;
+    color: #46453F;
+    white-space: nowrap;
+  }
+
+  #briefingSheet .report-h2 {
+    margin: 0;
+    color: #1B1B18;
+    font-size: 14.5pt;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  #briefingSheet .report-h3 {
+    margin: 3mm 0 1.5mm;
+    color: #1B1B18;
+    font-size: 9.5pt;
+    font-weight: 700;
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  #briefingSheet .report-section-intro {
+    margin-bottom: 2.5mm;
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  #briefingSheet .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin: 0 0 2mm;
+    color: #1B1B18;
+    font-size: 8.2pt;
+    line-height: 1.19;
+  }
+
+  #briefingSheet .report-table thead {
+    display: table-header-group;
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+  #briefingSheet .report-table tr { break-inside: avoid; page-break-inside: avoid; }
+  #briefingSheet .report-table tbody tr:first-child {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+  #briefingSheet .report-table tbody tr:last-child {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+  #briefingSheet .report-table th {
+    border-top: 0.6pt solid #1B1B18;
+    border-bottom: 0.6pt solid #1B1B18;
+    padding: 1.4mm 1.2mm;
+    color: #46453F;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7pt;
+    font-weight: 500;
+    text-align: left;
+    vertical-align: bottom;
+  }
+
+  #briefingSheet .report-table td {
+    border-bottom: 0.35pt solid #E8E6DF;
+    padding: 1.3mm 1.2mm;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  #briefingSheet .report-table th:first-child,
+  #briefingSheet .report-table td:first-child { width: 42%; padding-left: 0; }
+  #briefingSheet .report-table th:last-child,
+  #briefingSheet .report-table td:last-child { padding-right: 0; }
+  #briefingSheet .report-table td:nth-child(2),
+  #briefingSheet .report-table td:last-child { font-variant-numeric: tabular-nums; }
+  #briefingSheet .report-table tbody tr:nth-child(odd) { background: #FAFAF8; }
+  #briefingSheet .report-table tbody tr:nth-child(even) { background: #ffffff; }
+  #briefingSheet .report-roles-table th:nth-child(2),
+  #briefingSheet .report-roles-table td:nth-child(2) { width: 17%; }
+  #briefingSheet .report-roles-table th:nth-child(3),
+  #briefingSheet .report-roles-table td:nth-child(3) { width: 25%; }
+  #briefingSheet .report-demand-table th:nth-child(2),
+  #briefingSheet .report-demand-table td:nth-child(2) { width: 17%; }
+  #briefingSheet .report-demand-table th:nth-child(3),
+  #briefingSheet .report-demand-table td:nth-child(3) { width: 15%; }
+  #briefingSheet .report-pathways-table th:first-child,
+  #briefingSheet .report-pathways-table td:first-child { width: 34%; }
+  #briefingSheet .report-pathways-table th:nth-child(2),
+  #briefingSheet .report-pathways-table td:nth-child(2) { width: 38%; }
+
+  #briefingSheet .report-table-note,
+  #briefingSheet .report-caveat { margin-top: 1.5mm; }
+
+  #briefingSheet .report-table-note {
+    break-before: avoid-page;
+    page-break-before: avoid;
+  }
+
+  #briefingSheet .report-phases {
+    margin: 3mm 0 2mm;
+    break-inside: avoid;
+  }
+
+  #briefingSheet .report-phase {
+    display: grid;
+    grid-template-columns: 27mm 1fr 23mm;
+    align-items: center;
+    gap: 3mm;
+    margin: 1.2mm 0;
+    font-size: 8.3pt;
+    text-transform: capitalize;
+  }
+
+  #briefingSheet .report-phase-track {
+    display: block;
+    height: 1.4mm;
+    background: #E8E6DF;
+  }
+
+  #briefingSheet .report-phase-fill {
+    display: block;
+    height: 100%;
+    background: #00994C;
+  }
+
+  #briefingSheet .report-phase-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #briefingSheet .report-gap-numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4mm;
+    margin: 2mm 0;
+    break-inside: avoid;
+  }
+
+  #briefingSheet .report-gap-number {
+    min-width: 0;
+    border-top: 0.5pt solid #E8E6DF;
+    padding-top: 1.5mm;
+  }
+
+  #briefingSheet .report-gap-number dt { color: #46453F; font-size: 7.8pt; }
+  #briefingSheet .report-gap-number dd {
+    margin: 0.5mm 0 0;
+    font-size: 14pt;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #briefingSheet .report-coverage {
+    color: #1B1B18;
+    font-size: 8.2pt;
+    font-weight: 600;
+  }
+
+  #briefingSheet .report-notes {
+    border-top: 1pt solid #00994C;
+    padding-top: 2.5mm;
+    margin-top: 2mm;
+    color: #46453F;
+    font-size: 8pt;
+    break-inside: avoid;
+  }
+
+  #briefingSheet .report-notes .report-h2 {
+    margin: 0 0 1.5mm;
+    font-size: 10.5pt;
+  }
+
+  #briefingSheet .report-notes p { margin: 0 0 1.5mm; }
+  #briefingSheet .report-citation,
+  #briefingSheet .report-methodology {
+    overflow-wrap: anywhere;
+    font-size: 7.5pt;
+  }
+
+  #briefingSheet .report-notes a {
+    color: #1B1B18;
+    text-decoration: underline;
+  }
+
+  #briefingSheet .report-generated { margin-top: 2mm; }
+  #briefingSheet .report-page-footer { display: none; }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm;
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7pt;
+      color: #46453F;
+    }
+  }
+
+  #briefingSheet {
+    display: block !important;
+    width: auto;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 8mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background: #ffffff;
+  }
+
+  #briefingSheet .report-page-footer {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 20mm;
+    align-items: baseline;
+    gap: 4mm;
+    color: #46453F;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6.5pt;
+    line-height: 1;
+  }
+  #briefingSheet .report-page-footer .report-brand { font-size: 11pt; }
+}

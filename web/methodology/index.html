@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Methodology | India H2 Workforce Atlas</title>
-  <meta name="description" content="How the India H2 Workforce Atlas scores 1,802 occupations against the hydrogen economy: six adjacency dimensions, NCO extension policy, sample-size thresholds, and reproducibility.">
+  <meta name="description" content="How to read occupation scores, modeled workforce demand, and estimated labour supply in the India H2 Workforce Atlas.">
   <meta property="og:title" content="Methodology — India H2 Workforce Atlas">
-  <meta property="og:description" content="Six-dimension H2 adjacency scoring, sample-size policy, reproducibility.">
+  <meta property="og:description" content="A plain guide to occupation scores, modeled demand, supply estimates, and their limits.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://hygoat.in/workforce-atlas/methodology/">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v={{dataset_version}}">
+  <link rel="stylesheet" href="../field-guide.css?v={{dataset_version}}">
   <style>
     /* Page-specific layout; Mukta + tokens cascade from ../style.css */
     .doc-layout {
@@ -103,8 +104,11 @@
       outline-offset: 2px;
       border-radius: 2px;
     }
+    .doc-body details { margin: 0 0 var(--space-4); }
+    .doc-body summary { cursor: pointer; font-weight: 600; }
+    .doc-body summary:focus-visible { outline: 2px solid var(--color-hy); outline-offset: 2px; }
 
-    /* 6 H2 Adjacency dimensions — semantic <dl>. No icons, no cards, no grid. */
+    /* Six separate score definitions in a semantic list. */
     .dimensions-list {
       margin: var(--space-4) 0;
       padding: 0;
@@ -197,11 +201,11 @@
     <aside class="doc-toc" aria-label="Page sections">
       <h2>On this page</h2>
       <ol>
-        <li><a href="#dimensions">The six H₂ adjacency dimensions</a></li>
-        <li><a href="#scoring">How scores are produced</a></li>
-        <li><a href="#nco-extension">NCO extension policy</a></li>
-        <li><a href="#sample-size">Sample-size threshold</a></li>
-        <li><a href="#reproducibility">Reproducibility</a></li>
+        <li><a href="#dimensions">Six separate scores</a></li>
+        <li><a href="#scoring">Scores and demand</a></li>
+        <li><a href="#nco-extension">Occupation codes</a></li>
+        <li><a href="#sample-size">Supply estimates</a></li>
+        <li><a href="#reproducibility">Check the source</a></li>
         <li><a href="#how-to-cite">How to cite</a></li>
         <li><a href="#assumptions-register">Assumptions register</a></li>
       </ol>
@@ -210,8 +214,8 @@
     <article class="doc-body">
       <header class="doc-header">
         <h1>Methodology</h1>
-        <p class="doc-subtitle">How 1,802 Indian occupations are scored against the H₂ economy on six adjacency dimensions, with explicit caveats on sample size and reproducibility.</p>
-        <span class="freshness-badge">Last Updated: May 2026 · Dataset v1.4.3.0 · PLFS 2023-24</span>
+        <p class="doc-subtitle">What the Atlas scores, what its scenarios estimate, and where the numbers stop.</p>
+        <span class="freshness-badge">Last Updated: {{dataset_updated_label}} · Dataset v{{dataset_version}} · PLFS 2023-24</span>
       </header>
 
       <!-- Mobile TOC: native <select>. Per plan + DESIGN.md, no hamburger overlay. -->
@@ -219,85 +223,69 @@
         <label for="tocJump">Jump to section</label>
         <select id="tocJump" onchange="if(this.value){location.hash=this.value;}">
           <option value="">Choose a section…</option>
-          <option value="#dimensions">The six H₂ adjacency dimensions</option>
-          <option value="#scoring">How scores are produced</option>
-          <option value="#nco-extension">NCO extension policy</option>
-          <option value="#sample-size">Sample-size threshold</option>
-          <option value="#reproducibility">Reproducibility</option>
+          <option value="#dimensions">Six separate scores</option>
+          <option value="#scoring">Scores and demand</option>
+          <option value="#nco-extension">Occupation codes</option>
+          <option value="#sample-size">Supply estimates</option>
+          <option value="#reproducibility">Check the source</option>
           <option value="#how-to-cite">How to cite</option>
           <option value="#assumptions-register">Assumptions register</option>
         </select>
       </div>
 
-      <h2 id="dimensions">The six H₂ adjacency dimensions</h2>
-      <p>Each occupation in the National Classification of Occupations (NCO) is scored 0–10 on six dimensions. The mean is the occupation's <strong>H₂ adjacency</strong> score, which drives the atlas treemap colour bands and the focus view threshold (≥5).</p>
+      <p><strong>Explore roles.</strong> Compare six separate 0–10 scores. Focus means H₂ adjacency of at least 5. H₂-ready means at least 7, not worker certification.</p>
+      <p><strong>Model demand.</strong> Choose a scenario, geography, and year. Sliders change modeled worker demand, not fixed scores.</p>
+      <p><strong>Compare estimated supply.</strong> Gap mode compares modeled demand with allocated supply, not observed vacancies or verified workers.</p>
 
+      <h2 id="dimensions">Six separate scores</h2>
+      <p>Each score answers a different question about an occupation. H₂ adjacency is its own score. It is not the average of the six. The selected score controls map colour.</p>
       <dl class="dimensions-list">
-        <dt id="dim-h2-adjacency">H₂ Adjacency</dt>
-        <dd>
-          How directly the occupation's core tasks intersect with hydrogen production, transport, storage, or end-use. A process operator at an electrolyser plant scores high; a generalist accountant scores low even within an H₂ company.
-          <span class="dd-source">Source: anchor-language match against IEA <em>Hydrogen Patents</em> task descriptors and IRENA workforce profiles.</span>
-        </dd>
-
-        <dt id="dim-transition-demand">Transition Demand</dt>
-        <dd>
-          Projected net new positions in this occupation under India's H₂ Mission scenarios (2030, 2035, 2047). Driven by the scenario engine, not by historical employment.
-          <span class="dd-source">Source: occupation × scenario coefficients in <code>scenarios.json</code>; see scoring code in <code>score/score.py</code>.</span>
-        </dd>
-
-        <dt id="dim-skill-transferability">Skill Transferability</dt>
-        <dd>
-          Overlap between the occupation's NCO skill descriptors and the canonical H₂-job skill set. High values mean a worker can move into H₂ roles with modest retraining; low values mean substantial reskilling.
-          <span class="dd-source">Source: cosine similarity over NCO skill anchor terms.</span>
-        </dd>
-
-        <dt id="dim-digital-automation">Digital / Automation Exposure</dt>
-        <dd>
-          Probability that the occupation's task bundle is materially restructured by digital automation over the 2026–2035 window. Higher values increase urgency of reskilling rather than headcount expansion.
-          <span class="dd-source">Source: Frey-Osborne style task-automation probability adapted to the Indian NCO.</span>
-        </dd>
-
-        <dt id="dim-formalization">Formalization Rate</dt>
-        <dd>
-          Scored caveat indicator for likely contract and social-security coverage. It is not used to activate the gap KPI in this WHS build; the gap KPI uses PLFS subdivision supply coverage instead.
-          <span class="dd-source">Source: scored occupation model; not PLFS unit-level microdata.</span>
-        </dd>
-
-        <dt id="dim-scarcity-risk">Scarcity Risk</dt>
-        <dd>
-          Composite signal combining current vacancy rates, training-pipeline thinness, and geographic concentration. Higher values flag occupations where demand expansion is most likely to outrun supply.
-          <span class="dd-source">Source: NCS vacancy data + AICTE training enrolment + state-level concentration HHI.</span>
-        </dd>
+        <dt id="dim-h2-adjacency">H₂ adjacency</dt>
+        <dd>How directly does the role connect to hydrogen production, storage, distribution, or use?</dd>
+        <dt id="dim-transition-demand">Transition demand</dt>
+        <dd>How likely is demand for the role to rise as green hydrogen grows? This rating is not a worker count.</dd>
+        <dt id="dim-skill-transferability">Skill transferability</dt>
+        <dd>How readily could experience in this role transfer to hydrogen work? This is a rating, not an individual assessment.</dd>
+        <dt id="dim-digital-automation">Digital and automation exposure</dt>
+        <dd>How much of the role could AI or robotics change? A higher score means greater exposure.</dd>
+        <dt id="dim-formalization">Formalization rate</dt>
+        <dd>How likely is the role to sit in formal employment? This rating is not a measured formal-worker share.</dd>
+        <dt id="dim-scarcity-risk">Scarcity risk</dt>
+        <dd>How likely is limited talent to constrain hydrogen growth? This is a judgment score, not a vacancy survey.</dd>
       </dl>
 
-      <h2 id="scoring">How scores are produced</h2>
-      <p>Per-dimension scores are produced by Claude (Anthropic) against the prompts checked into <a href="https://github.com/e740554/india-h2-jobs/tree/master/prompts"><code>prompts/</code></a>. Each prompt instructs the model to cite specific anchor language for the dimension. The founder reviews scores before merge and pins them at the commit hash they were generated against. Scores are not regenerated unless the prompt changes or new occupations are added; the policy is to <strong>pin, not refresh</strong>.</p>
+      <h2 id="scoring">How scores and demand differ</h2>
+      <p>Claude generates the six scores from <a href="https://github.com/e740554/india-h2-jobs/tree/master/prompts">occupation-specific prompts</a>, using role information and defined rating bands. These are AI-generated judgments, not survey measurements. Published scores stay fixed; rerunning them with another prompt or model can change the results.</p>
+      <p>Scenario demand uses production targets and plant staffing coefficients to estimate workers. The model spreads those estimates across occupations, lifecycle phases, years, and mapped clusters.</p>
+      <p>Atlas map area combines H₂ adjacency, transition demand, and skill transferability. It is not employment. Scenario and gap area represents modeled workers.</p>
+      <details>
+        <summary>Calculation details</summary>
+        <p>The Atlas map composite is 2 × H₂ adjacency + transition demand + skill transferability. Scenario coefficients allocate whole-worker demand. See the <a href="https://github.com/e740554/india-h2-jobs/tree/master/prompts">score prompts</a> and <a href="https://github.com/e740554/india-h2-jobs/tree/master/model">model source</a>.</p>
+      </details>
 
-      <h2 id="nco-extension">NCO extension policy</h2>
-      <p>The base NCO 2015 covers 1,802 occupations. For occupations that exist in the H₂ economy but lack a standard NCO code (for example, electrolyser-plant operator), the atlas adds H₂-frontier codes prefixed by subsector: <code>H2-MAR-001</code> for maritime, <code>H2-RFNBO-001</code> for renewable-fuels-of-non-biological-origin. Each frontier occupation cites a per-occupation anchor source (IMO, IRENA, EU RED III, etc.). Frontier codes are clearly flagged in the data and only receive PLFS supply when a defensible NCO subdivision anchor exists.</p>
+      <h2 id="nco-extension">Occupation codes and coverage</h2>
+      <p>Published roles use the National Classification of Occupations (NCO) 2015. This dataset has no separate H₂-frontier records. Roles without an NCO link receive no PLFS supply allocation.</p>
 
+      <h2 id="sample-size">What the supply estimate means</h2>
+      <p>The <a href="https://www.dge.gov.in/sites/default/files/2025-05/Annual_Report_Periodic_Labour_Force_Survey_23_24_0.pdf">Periodic Labour Force Survey (PLFS) 2023–24 Table 25</a> reports workers by two-digit NCO subdivision. The Atlas applies those shares to an indicative national worker total. It allocates each subdivision across roles using H₂ adjacency and transition demand weights, not observed occupation counts.</p>
+      <p>Subdivision sample counts are absent. Gap mode needs supply coverage for every H₂-ready role, not a sample-size threshold. Measured occupation employment, median wage, and formal-sector percentages are absent. Named-cluster estimates do not describe whole states.</p>
       <div class="doc-callout" role="note">
-        <h3>Caveats and limitations</h3>
-        <p>PLFS 2023-24 Annual Report Table 25 reports worker distribution by NCO-2015 2-digit subdivision. The atlas allocates each subdivision total across checked-in occupations using the same H₂ adjacency plus transition-demand weighting used by the scenario engine. Treat the number as a subdivision-allocated estimate; indicative, not occupation-observed.</p>
-        <p>Score reproducibility depends on prompt and model version. The model and prompt hash for each scoring pass are recorded in the repository commit history. A future scoring pass that produces different numbers should be treated as a separate dataset version, not a correction of the prior one.</p>
-        <p>The atlas does not cover informal-sector work that falls outside both the NCO and the H₂-frontier extension list. This is a known coverage gap.</p>
+        <h3>Use the estimates with care</h3>
+        <p>Scores do not assess individuals. Scenario demand is not observed hiring. Consult survey and local evidence before staffing or policy decisions.</p>
       </div>
 
-      <h2 id="sample-size">Sample-size threshold</h2>
-      <p>Supply estimates are not derived from unit-level PLFS microdata in this release. The checked-in <code>model/plfs_supply.json</code> uses the Table 25 rural+urban person share for each NCO subdivision and multiplies it by an indicative 2024 total-worker denominator. Gap mode is enabled only when H₂-ready occupations in the current view have subdivision supply coverage. Users running policy decisions off these numbers should treat them as directional and consult the PLFS unit files when occupation-observed estimates are required.</p>
-
-      <h2 id="reproducibility">Reproducibility</h2>
-      <p>All data, scoring code, prompts, and the build pipeline are in the public repository: <a href="https://github.com/e740554/india-h2-jobs">github.com/e740554/india-h2-jobs</a>. A clean checkout plus <code>python build/build.py</code> reproduces the site exactly. The dataset version and PLFS round are stamped on every page in the freshness badge. If a number on the atlas appears wrong, file an issue with the occupation code and the screenshot; we triage against the pinned scoring commit.</p>
+      <h2 id="reproducibility">Check the source</h2>
+      <p>The <a href="https://github.com/e740554/india-h2-jobs">public repository</a> contains scores, prompts, scenario inputs, and build code. The page badge states the dataset version and update date.</p>
+      <details>
+        <summary>Build the published site</summary>
+        <p>Run <code>python build/build.py --base-url "/workforce-atlas"</code> from the repository root.</p>
+      </details>
 
       <h2 id="how-to-cite">How to cite</h2>
-      <p>Suggested citation:</p>
-      <p><code>Ekavikalp Pvt Ltd (Sharma, E.). India H₂ Workforce Atlas, dataset v{{dataset_version}}, updated {{dataset_updated_label}}. https://hygoat.in/workforce-atlas</code></p>
-      <p>Machine-readable citation metadata (BibTeX, CFF) is available in <a href="https://github.com/e740554/india-h2-jobs/blob/master/CITATION.cff"><code>CITATION.cff</code></a> in the repository root.</p>
-      <p>The India H₂ Workforce Atlas is an indicative research tool for skilling-programme planning, not an official government forecast.</p>
+      <p>Ekavikalp Pvt Ltd (Sharma, E.). <em>India H₂ Workforce Atlas</em>, dataset v{{dataset_version}}, updated {{dataset_updated_label}}. <a href="https://hygoat.in/workforce-atlas">hygoat.in/workforce-atlas</a>. Machine-readable details are in <a href="https://github.com/e740554/india-h2-jobs/blob/master/CITATION.cff">CITATION.cff</a>.</p>
 
       <h2 id="assumptions-register">Assumptions register</h2>
-      <p>Every scenario multiplies a stack of coefficients: staffing intensity per plant, cluster siting shares, reskilling pathway costs, and scenario composition splits. Every one of those numbers, with its source and confidence, is published in a single downloadable file: <a href="{{rel_root}}/assumptions-register.csv">assumptions-register.csv</a>. Rows with an empty source cell are internal modeling choices, not external citations; the notes column always states the basis.</p>
-      <p>To challenge a number, open a GitHub issue naming the row's <code>component</code>, <code>item_id</code>, and <code>parameter</code> (add <code>phase</code> for staffing-coefficient rows, since one archetype/occupation-group pair carries separate construction, commissioning, and operations rows), or send a pull request editing the corresponding line in <code>model/archetypes.json</code>, <code>model/clusters.json</code>, <code>model/pathways.json</code>, or <code>model/scenarios.json</code>.</p>
+      <p>The <a href="{{rel_root}}/assumptions-register.csv">assumptions register</a> lists scenario coefficients, sources, confidence, and notes. An empty source cell identifies an internal modeling choice. Use its component, item ID, parameter, and phase to trace a number back to its input.</p>
     </article>
   </main>
 

@@ -14,7 +14,7 @@ The current build ships:
 
 - 1,802 scored occupations from the National Career Service source data
 - a default focus view of ~64 high-relevance occupations (H2 Adjacency >= 5), expandable to 480 H2-sector roles and the full 1,802-occupation dataset
-- Atlas, Scenario, and Gap modes in a single-page D3 treemap
+- Atlas, Scenario, and Gap modes with ranked List and D3 Map views
 - indicative PLFS 2023-24 subdivision-allocated supply estimates for Gap mode
 - multi-archetype scenarios spanning production, downstream ammonia, and dedicated RE
 - geography filters across hydrogen clusters and cluster-based state rollups
@@ -22,7 +22,7 @@ The current build ships:
 - sidebar reskilling pathways with overlap, duration, cost, and bridging skills
 - `?lens=maritime` URL deep-link for sector-specific views
 - current-view, full-snapshot, and per-state summary CSV exports
-- a print-ready briefing one-pager generated from the current view
+- a HyGOAT-branded PDF / print briefing with scope, source notes, and pagination controls
 - a published assumptions register listing every model coefficient with its source
 - `/methodology/` and `/about/` static pages with shared atlas chrome
 - machine-readable citation metadata in `CITATION.cff` and a "How to cite" block on `/methodology/`
@@ -181,6 +181,7 @@ Every coefficient the model multiplies by is published with its source, source t
 
 | Version | Date | Scope |
 |---------|------|-------|
+| `v1.5.0.0` | 2026-09-26 | HyGOAT Field Guide: ranked List and Map views, clearer scope and modeled units, branded PDF briefings, concise methodology with AI scoring provenance, input-aware motion, and covered-population gap totals |
 | `v1.4.5.0` | 2026-07-28 | Usability: occupation search by title/NCO code/sector filtering the render rather than the scope, search-aware empty states with pre-checked tier escalation, keyboard- and AT-reachable gap footnote, duplicated phase legend removed, tier-accurate loading copy, display tracking, touch hover gating |
 | `v1.4.4.0` | 2026-07-28 | Institutional credibility: `CITATION.cff` and methodology cite block, briefing print view, assumptions register export, state summary export with honest cluster-rollup labeling, NQR/NCVET join spike |
 | `v1.4.3.2` | 2026-07-15 | Summary freshness badge bound to release metadata, preventing footer/badge version drift |
@@ -220,7 +221,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the contributor workflow.
 
 Suggested citation:
 
-> Ekavikalp Pvt Ltd (Sharma, E.). India H₂ Workforce Atlas, dataset v1.4.5.0, updated July 2026. https://hygoat.in/workforce-atlas
+> Ekavikalp Pvt Ltd (Sharma, E.). India H₂ Workforce Atlas, dataset v1.5.0.0, updated September 2026. https://hygoat.in/workforce-atlas
 
 Machine-readable citation metadata (BibTeX, CFF) is available in [CITATION.cff](CITATION.cff). No DOI is minted yet; the `doi:` field is deliberately commented out rather than guessed.
 
