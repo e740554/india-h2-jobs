@@ -45,6 +45,8 @@ Keep search and Map/List visible. Put score dimensions and scope filters inside 
 
 Provide a visible skip link and a 2px focus outline with offset. Map rectangles act as buttons with occupation and value labels. Arrow keys move through cells; Enter or Space selects one. List rows are buttons. Closing detail restores focus to its trigger. The download menu reports `aria-expanded`; Escape closes it and returns focus. Escape and outside clicks close `Refine View`. Report preview has Back and Save PDF / Print controls.
 
+Map tooltips sit outside the clipped plot container. They show the full occupation title and value on pointer hover or keyboard focus, stay within the viewport, and remain open while hovered. Escape dismisses them without moving focus. Small map labels can be abbreviated; the tooltip and List view retain the full title and score.
+
 ## Motion decisions
 
 Motion explains state and gives brief pointer feedback. Data changes, keyboard work, and frequent navigation remain immediate. The easing token is `cubic-bezier(0.23, 1, 0.32, 1)`.

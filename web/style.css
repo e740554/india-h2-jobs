@@ -524,20 +524,26 @@ body {
 }
 
 .tooltip {
-  display: none;
-  position: absolute;
+  position: fixed;
   background: var(--nav-bg);
   color: var(--nav-text);
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  pointer-events: none;
-  z-index: 50;
-  max-width: 250px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  z-index: 100;
+  width: max-content;
+  max-width: min(320px, calc(100% - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  overflow-wrap: anywhere;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   left: 0;
   top: 0;
-  will-change: transform;
+}
+
+.tooltip[hidden] {
+  display: none;
 }
 
 .treemap-empty {

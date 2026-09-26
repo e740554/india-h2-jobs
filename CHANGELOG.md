@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0.1] - 2026-09-26
+
+### Fixed
+- Occupation tooltips stay within the screen and are no longer clipped by the map pane. Full titles and scores appear on keyboard focus as well as pointer hover.
+- Tooltips remain readable while hovered and close with Escape, selection, or a view change.
+- Long tooltips and mode controls fit a 320-pixel viewport without horizontal scrolling.
+
+### Changed
+- Rewrote the README around the three user tasks, with plain-language explanations of scores, modeled demand, and estimated supply.
+- Added a Claude Code handoff for a HyGOAT-branded launch video. The brief is ready for production; the video has not been created.
+
+Occupation scores, workforce inputs, and model calculations remain unchanged.
+
 ## [1.5.0.0] - 2026-09-26
 
 HyGOAT Field Guide release. The Atlas presents occupation scores, modeled demand, and supply estimates with clearer scope and units. Occupation data, scores, scenario coefficients, and PLFS source inputs remain unchanged.

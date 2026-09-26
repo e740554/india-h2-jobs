@@ -9,10 +9,10 @@
   <meta property="og:description" content="A field guide to the people and skills behind India's hydrogen economy. Explore occupations, model demand, and find upskilling pathways.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hygoat.in/workforce-atlas">
-  <link rel="stylesheet" href="style.css?v=1.5.0.0">
-  <link rel="stylesheet" href="field-guide.css?v=1.5.0.0">
-  <link rel="stylesheet" href="motion.css?v=1.5.0.0">
-  <link rel="stylesheet" href="briefing.css?v=1.5.0.0">
+  <link rel="stylesheet" href="style.css?v=1.5.0.1">
+  <link rel="stylesheet" href="field-guide.css?v=1.5.0.1">
+  <link rel="stylesheet" href="motion.css?v=1.5.0.1">
+  <link rel="stylesheet" href="briefing.css?v=1.5.0.1">
 </head>
 <body class="field-guide" data-mode="atlas">
   <a class="skip-link" href="#explorer">Skip to occupations</a>
@@ -86,7 +86,7 @@
       <span class="metric-label">Fast Upskill Paths</span>
     </div>
     <div class="summary-meta">
-      <span class="freshness-badge" id="freshnessBadge">Last Updated: September 2026 · Dataset v1.5.0.0</span>
+      <span class="freshness-badge" id="freshnessBadge">Last Updated: September 2026 · Dataset v1.5.0.1</span>
       <a href="methodology/">How to read these estimates <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -163,7 +163,6 @@
           Loading occupations…
         </div>
       </div>
-      <div id="tooltip" class="tooltip"></div>
     </div>
     <aside class="sidebar" id="sidebar" aria-label="Occupation details">
       <div class="detail-topline"><span class="eyebrow">Role Spotlight</span><button id="closeDetails" type="button" aria-label="Close occupation details" hidden>Close <span aria-hidden="true">×</span></button></div>
@@ -261,7 +260,7 @@
 
   <footer class="atlas-footer">
   <div class="footer-row"><span class="brand-wordmark"><span class="brand-hy">Hy</span><span class="brand-goat">GOAT</span></span><span>India H₂ Workforce Atlas · Ekavikalp 2026</span><a href="mailto:ekansh@ekavikalp.com">Contact</a></div>
-      <div class="footer-row footer-row-secondary"><span id="footerVersion">Dataset v1.5.0.0</span> &middot; <span id="footerDate">Last updated September 2026</span> &middot; <a href="https://github.com/e740554/india-h2-jobs" title="View source on GitHub">GitHub</a> &middot; MIT Licence</div>
+      <div class="footer-row footer-row-secondary"><span id="footerVersion">Dataset v1.5.0.1</span> &middot; <span id="footerDate">Last updated September 2026</span> &middot; <a href="https://github.com/e740554/india-h2-jobs" title="View source on GitHub">GitHub</a> &middot; MIT Licence</div>
 </footer>
 
 
@@ -271,10 +270,11 @@
     <button type="button" id="printReport">Save PDF / Print <span aria-hidden="true">↗</span></button>
   </div>
   <section id="briefingSheet" hidden aria-hidden="true" aria-label="Workforce briefing"></section>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
   <script src="vendor/d3.v7.9.0.min.js"></script>
-  <script src="motion.js?v=1.5.0.0"></script>
-  <script src="briefing.js?v=1.5.0.0"></script>
-  <script src="main.js?v=1.5.0.0"></script>
+  <script src="motion.js?v=1.5.0.1"></script>
+  <script src="briefing.js?v=1.5.0.1"></script>
+  <script src="main.js?v=1.5.0.1"></script>
 </body>
 </html>

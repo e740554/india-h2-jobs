@@ -1658,6 +1658,29 @@
       return counts;
     }
 
+    function positionCellTooltip(anchor, size, viewport) {
+      const inset = 12;
+      // Stay inside the map's 4px cell gutter so a neighboring cell cannot
+      // intercept the pointer before it reaches this tooltip.
+      const gap = 2;
+      let left = anchor.right + gap;
+      let top = anchor.top;
+      if (left + size.width > viewport.width - inset) {
+        left = anchor.left - size.width - gap;
+      }
+      if (left < inset) {
+        left = (anchor.left + anchor.right - size.width) / 2;
+        top = anchor.bottom + gap;
+        if (top + size.height > viewport.height - inset) {
+          top = anchor.top - size.height - gap;
+        }
+      }
+      return {
+        left: Math.max(inset, Math.min(left, viewport.width - size.width - inset)),
+        top: Math.max(inset, Math.min(top, viewport.height - size.height - inset)),
+      };
+    }
+
     return {
       PHASES: PHASES,
       PHASE_COLOURS: PHASE_COLOURS,
@@ -1710,6 +1733,7 @@
       getEscalationTarget: getEscalationTarget,
       rankOccupations: rankOccupations,
       countScoreBands: countScoreBands,
+      positionCellTooltip: positionCellTooltip,
     };
   }
 
@@ -1763,8 +1787,8 @@
   let selectedRegionValue = Runtime.VIEW_ALL_VALUE;
   let selectedYear = null;
   let tooltipPositionFrame = null;
-  let tooltipPosition = null;
-  let tooltipBounds = null;
+  let tooltipHideTimer = null;
+  let tooltipTrigger = null;
 
   // Task 1: ?lens= URL parameter handling (T0.10)
   var LENS_WHITELIST = { maritime: "Shipping" };
@@ -2991,6 +3015,7 @@
   }
 
   function buildTreemap() {
+    hideCellTooltip();
     const container = document.getElementById("treemap");
     container.textContent = "";
 
@@ -3097,10 +3122,12 @@
         return decodeEntities(occupation.title) + ", " + activeDimensionName() + ": " +
           (value == null ? "unscored" : Number(value).toFixed(1) + " out of 10");
       })
-      .on("mouseover", onCellHover)
-      .on("mousemove", onCellMove)
-      .on("mouseout", onCellOut)
+      .on("pointerenter", function (event, node) {
+        if (event.pointerType !== "touch") showCellTooltip(this, node);
+      })
+      .on("pointerleave", scheduleCellTooltipHide)
       .on("click", function (event, node) {
+        hideCellTooltip();
         selectOccupation(node.data, { preserveTab: false, trigger: this });
       });
 
@@ -3142,8 +3169,10 @@
           focusedCellIndex = index;
           allRects[index].setAttribute("tabindex", "0");
         }
+        showCellTooltip(event.target, d3.select(event.target).datum());
       }
     });
+    svg.node().addEventListener("focusout", scheduleCellTooltipHide);
 
     svg.node().addEventListener("keydown", function (e) {
       if (!allRects.length) return;
@@ -3167,8 +3196,11 @@
     updateSelectedRows();
   }
 
-  function onCellHover(event, node) {
+  function showCellTooltip(trigger, node) {
+    hideCellTooltip();
     const tooltip = document.getElementById("tooltip");
+    if (!tooltip || !node || !node.data) return;
+    tooltipTrigger = trigger;
     tooltip.textContent = "";
 
     const strong = document.createElement("strong");
@@ -3180,7 +3212,7 @@
       const record = demandResults[node.data.id];
       const phase = Runtime.dominantPhase(record);
       tooltip.appendChild(document.createTextNode(
-        (record ? record.demand.toLocaleString() : "0") + " workers" +
+        (record ? record.demand.toLocaleString() : "0") + " modeled workers" +
         (phase !== "mixed" ? " - " + toTitleCase(phase) : " - Mixed phases")
       ));
       if (gapMode && gapResults && gapResults[node.data.id] && gapResults[node.data.id].gap != null) {
@@ -3201,39 +3233,67 @@
         }
       }
       const score = (node.data.scores || {})[activeDimension];
-      tooltip.appendChild(document.createTextNode(label + ": " + (score != null ? Number(score).toFixed(1) : "N/A")));
+      tooltip.appendChild(document.createTextNode(label + ": " + (score != null ? Number(score).toFixed(1) + " / 10" : "Unscored")));
     }
-
-    tooltip.style.display = "block";
-    tooltipBounds = document.getElementById("treemapContainer").getBoundingClientRect();
+    trigger.setAttribute("aria-describedby", "tooltip");
+    tooltip.hidden = false;
+    positionCellTooltip();
   }
 
-  function onCellMove(event) {
-    const bounds = tooltipBounds || document.getElementById("treemapContainer").getBoundingClientRect();
-    tooltipPosition = {
-      left: event.clientX - bounds.left + 12,
-      top: event.clientY - bounds.top - 10,
-    };
-    if (tooltipPositionFrame !== null) {
+  function positionCellTooltip() {
+    const tooltip = document.getElementById("tooltip");
+    if (!tooltip || tooltip.hidden || !tooltipTrigger) return;
+    const anchor = tooltipTrigger.getBoundingClientRect();
+    const viewport = { width: document.documentElement.clientWidth, height: global.innerHeight };
+    if (!tooltipTrigger.isConnected || anchor.bottom <= 0 || anchor.top >= viewport.height) {
+      hideCellTooltip();
       return;
     }
-    tooltipPositionFrame = global.requestAnimationFrame(function () {
-      const tooltip = document.getElementById("tooltip");
-      if (tooltip && tooltipPosition) {
-        tooltip.style.transform = "translate3d(" + tooltipPosition.left + "px, " + tooltipPosition.top + "px, 0)";
-      }
-      tooltipPositionFrame = null;
-    });
+    const position = Runtime.positionCellTooltip(anchor, tooltip.getBoundingClientRect(), viewport);
+    tooltip.style.transform = "translate3d(" + position.left + "px, " + position.top + "px, 0)";
   }
 
-  function onCellOut() {
+  function hideCellTooltip() {
+    global.clearTimeout(tooltipHideTimer);
+    tooltipHideTimer = null;
     if (tooltipPositionFrame !== null && typeof global.cancelAnimationFrame === "function") {
       global.cancelAnimationFrame(tooltipPositionFrame);
     }
     tooltipPositionFrame = null;
-    tooltipPosition = null;
-    tooltipBounds = null;
-    document.getElementById("tooltip").style.display = "none";
+    if (tooltipTrigger) tooltipTrigger.removeAttribute("aria-describedby");
+    tooltipTrigger = null;
+    const tooltip = document.getElementById("tooltip");
+    if (tooltip) tooltip.hidden = true;
+  }
+
+  function scheduleCellTooltipHide() {
+    global.clearTimeout(tooltipHideTimer);
+    // Allow the pointer to cross the small gap into the tooltip itself.
+    tooltipHideTimer = global.setTimeout(function () {
+      const tooltip = document.getElementById("tooltip");
+      if (tooltipTrigger && (document.activeElement === tooltipTrigger ||
+          tooltipTrigger.matches(":hover") || tooltip.matches(":hover"))) return;
+      hideCellTooltip();
+    }, 120);
+  }
+
+  function setupCellTooltip() {
+    const tooltip = document.getElementById("tooltip");
+    tooltip.addEventListener("pointerenter", function () { global.clearTimeout(tooltipHideTimer); });
+    tooltip.addEventListener("pointerleave", scheduleCellTooltipHide);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !tooltip.hidden) {
+        hideCellTooltip();
+        event.stopPropagation();
+      }
+    }, true);
+    global.addEventListener("scroll", function () {
+      if (tooltip.hidden || tooltipPositionFrame !== null) return;
+      tooltipPositionFrame = global.requestAnimationFrame(function () {
+        tooltipPositionFrame = null;
+        positionCellTooltip();
+      });
+    }, true);
   }
 
   function highlightCell(targetId) {
@@ -4226,6 +4286,7 @@
   }
 
   function showBriefing() {
+    hideCellTooltip();
     const sheet = document.getElementById("briefingSheet");
     const model = Runtime.buildBriefingModel(collectBriefingInput());
     global.AtlasBriefing.render(sheet, model);
@@ -4591,6 +4652,7 @@
       setupSearch();
       setupVisualizationSwitcher();
       setupGapNote();
+      setupCellTooltip();
       setupDownloads();
 
       var sidebarEl = document.getElementById("sidebar");
@@ -4611,6 +4673,7 @@
 
       var resizeTimer = null;
       global.addEventListener("resize", function () {
+        hideCellTooltip();
         global.clearTimeout(resizeTimer);
         resizeTimer = global.setTimeout(buildTreemap, 250);
       });

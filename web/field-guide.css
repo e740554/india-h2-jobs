@@ -252,8 +252,8 @@ select:focus-visible { outline: 2px solid var(--color-hy-dark); outline-offset: 
   .scope-key { font-size: 10px; }
   .scope-foot { padding-top: 12px; margin-top: 12px; gap: 4px 16px; }
   .explorer-nav { padding: 0 16px; display: block; }
-  .mode-toggle { justify-content: space-between; gap: 12px; }
-  .mode-btn { min-height: 56px; padding: 16px 0; font-size: 14px; }
+  .mode-toggle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mode-btn { min-width: 0; min-height: 56px; padding: 16px 0; font-size: 14px; white-space: normal; }
   .explorer-note { max-width: none; display: block; text-align: left; font-size: 11px; padding: 10px 0; border-top: 1px solid var(--border); }
   .summary-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 18px 16px; gap: 12px; }
   .metric { display: block; }

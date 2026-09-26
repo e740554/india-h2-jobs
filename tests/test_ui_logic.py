@@ -4,6 +4,8 @@ import json
 import os
 import subprocess
 
+import pytest
+
 PROJECT_ROOT = os.path.join(os.path.dirname(__file__), "..")
 PARITY_SCRIPT = os.path.join(PROJECT_ROOT, "tests", "parity_check.js")
 
@@ -41,6 +43,57 @@ console.log(JSON.stringify(runtime[process.argv[1]](...args)));
     )
     assert result.returncode == 0, result.stderr
     return json.loads(result.stdout)
+
+
+@pytest.mark.parametrize("anchor,size,viewport", [
+    ({"left": 1210, "right": 1250, "top": 200, "bottom": 260},
+     {"width": 320, "height": 90}, {"width": 1280, "height": 800}),
+    ({"left": 10, "right": 40, "top": 740, "bottom": 780},
+     {"width": 320, "height": 120}, {"width": 1280, "height": 800}),
+    ({"left": 290, "right": 340, "top": 530, "bottom": 570},
+     {"width": 320, "height": 180}, {"width": 360, "height": 600}),
+    ({"left": 15, "right": 580, "top": 250, "bottom": 290},
+     {"width": 320, "height": 180}, {"width": 600, "height": 400}),
+    ({"left": 80, "right": 160, "top": -20, "bottom": 40},
+     {"width": 240, "height": 200}, {"width": 600, "height": 400}),
+])
+def test_cell_tooltip_keeps_full_content_inside_viewport(anchor, size, viewport):
+    result = _run_runtime_helper("positionCellTooltip", anchor, size, viewport)
+    assert result["left"] >= 12
+    assert result["top"] >= 12
+    assert result["left"] + size["width"] <= viewport["width"] - 12
+    assert result["top"] + size["height"] <= viewport["height"] - 12
+
+
+def test_right_edge_tooltip_flips_left_without_covering_its_occupation():
+    anchor = {"left": 1210, "right": 1250, "top": 200, "bottom": 260}
+    size = {"width": 320, "height": 90}
+    result = _run_runtime_helper("positionCellTooltip", anchor, size, {"width": 1280, "height": 800})
+    assert result["left"] + size["width"] < anchor["left"]
+
+
+def test_wide_cell_tooltip_uses_space_above_when_below_is_full():
+    anchor = {"left": 15, "right": 580, "top": 250, "bottom": 290}
+    size = {"width": 320, "height": 180}
+    result = _run_runtime_helper("positionCellTooltip", anchor, size, {"width": 600, "height": 400})
+    assert result["top"] + size["height"] < anchor["top"]
+
+
+@pytest.mark.parametrize("anchor,size,viewport,pointer", [
+    ({"left": 50, "right": 150, "top": 100, "bottom": 150},
+     {"width": 100, "height": 60}, {"width": 500, "height": 400}, {"x": 153, "y": 125}),
+    ({"left": 400, "right": 450, "top": 100, "bottom": 150},
+     {"width": 150, "height": 60}, {"width": 500, "height": 400}, {"x": 397, "y": 125}),
+    ({"left": 15, "right": 580, "top": 250, "bottom": 290},
+     {"width": 320, "height": 180}, {"width": 600, "height": 400}, {"x": 297, "y": 247}),
+    ({"left": 15, "right": 580, "top": 20, "bottom": 60},
+     {"width": 320, "height": 80}, {"width": 600, "height": 400}, {"x": 297, "y": 63}),
+])
+def test_tooltip_is_reachable_before_pointer_enters_neighboring_cell(anchor, size, viewport, pointer):
+    """A pointer crossing the 4px map gutter must hit the tooltip first."""
+    result = _run_runtime_helper("positionCellTooltip", anchor, size, viewport)
+    assert result["left"] <= pointer["x"] <= result["left"] + size["width"]
+    assert result["top"] <= pointer["y"] <= result["top"] + size["height"]
 
 
 def test_scope_bands_count_occupations_at_boundaries_and_missing_scores():
