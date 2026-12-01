@@ -53,7 +53,8 @@ def test_female_plus_male_equals_published_totals():
 def test_telangana_has_no_nghm_table_count():
     row = _rows()["Telangana"]
     assert row["au478_in_nghm_table"] == "no"
-    assert row["au478_trained"] == "0" and row["au478_certified"] == "0"
+    # AU 478 Table 3 publishes no Telangana figure, so the cells are blank, not 0.
+    assert row["au478_trained"] == "" and row["au478_certified"] == ""
     assert row["trained_per_1000_tpa"] == "" and row["certified_per_1000_tpa"] == ""
 
 
@@ -118,5 +119,19 @@ def test_research_files_carry_no_private_paths_or_links():
     for name in ("dossier.md", "source-inventory.md", "states.csv", "README.md"):
         with open(os.path.join(RESEARCH_DIR, name), encoding="utf-8") as f:
             text = f.read()
-        for marker in ("raw/", "t3.codes", "Mr.E", "sansad.in/ls/questions"):
+        for marker in (
+            "raw/",
+            "t3.codes",
+            "Mr.E",
+            "sansad.in/ls/questions",
+            "https://energy.rajasthan.gov.in/",
+            "16895839291979220230717_dj_AP_GH2_GNH3_abstract.pdf",
+        ):
             assert marker not in text, f"{name} contains {marker!r}"
+
+
+def test_andhra_pradesh_policy_is_marked_superseded():
+    row = _rows()["Andhra Pradesh"]
+    assert "superseded" in row["policy_status"]
+    assert "1.50 MTPA" in row["policy_gh2_target"]
+    assert "2024ENY_33768_MS37.pdf" in row["sources"]
