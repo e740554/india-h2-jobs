@@ -12,7 +12,10 @@ from build.build import (
     PAGE_VARS,
     RESEARCH_PUBLIC_FILES,
     load_nghm_table3_states,
+    nghm_skilling_page_vars,
+    render_nghm_share_note,
     render_nghm_states_chart,
+    render_nghm_states_table,
 )
 
 PROJECT_ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -106,6 +109,22 @@ def test_chart_is_generated_from_table3_rows():
         assert f'{int(r["sight_mode1_tpa_exclusive"]):,} TPA' in chart
 
 
+def test_table_and_share_note_are_generated_from_states_csv():
+    rows = load_nghm_table3_states()
+    content = _page()
+    assert render_nghm_states_table(rows) in content
+    assert render_nghm_share_note(rows) in content
+    assert "35.87% of the national trained count and 35.25% of the certified count" in content
+    assert '<th scope="row">6 States, total</th><td class="num">2,923</td><td class="num">2,555</td>' in content
+    assert "699,500" in content and "2,511.5" in content
+    assert set(nghm_skilling_page_vars()) == {"nghm_states_chart", "nghm_states_table", "nghm_share_note"}
+
+
+def test_table_is_a_keyboard_reachable_scroll_region():
+    content = _page()
+    assert '<div class="table-scroll" tabindex="0" role="region" aria-label="State table">' in content
+
+
 def test_methodology_states_the_audit_limits():
     with open(os.path.join(DOCS_DIR, "methodology", "index.html"), encoding="utf-8") as f:
         content = f.read()
@@ -115,6 +134,11 @@ def test_methodology_states_the_audit_limits():
     assert "HyGOAT-branded open-source project built by HyGOAT and Ekavikalp Pvt Ltd" in section
     assert "A 2026 trainee stock is not a 2030 jobs or capacity outcome" in section
     assert "excludes the HHP Two Pvt Ltd award of 10,000 TPA" in section
+    assert AU2849_URL in section
     assert "Official certified series do not share one definition" in section
     assert "no official people-trained target for the Rs 35 crore scheme" in section
     assert "not official trainee or placement counts" in section
+
+
+def test_page_links_to_the_methodology_limits():
+    assert 'href="../methodology/#nghm-skilling-audit"' in _page()

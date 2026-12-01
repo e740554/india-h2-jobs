@@ -44,11 +44,11 @@
     .audit-page ul { margin: 0 0 var(--space-4) 0; padding-left: 1.25rem; }
     .audit-page li { margin-bottom: var(--space-2); }
     .audit-page a {
-      color: var(--color-hy);
+      color: var(--color-hy-dark);
       text-decoration: underline;
       text-underline-offset: 2px;
     }
-    .audit-page a:hover { color: var(--color-hy-dark); }
+    .audit-page a:hover { color: var(--text); }
     .audit-page a:focus-visible {
       outline: 2px solid #3b82f6;
       outline-offset: 2px;
@@ -118,8 +118,9 @@
       overflow: hidden;
     }
     .nghm-bar { display: block; height: 100%; width: var(--w); border-radius: 2px; }
-    .nghm-bar-trained { background: var(--color-emerald); }
-    .nghm-bar-certified { background: var(--color-hy-dark); }
+    /* Trained is a tint of the same green; the text label names each bar. */
+    .nghm-bar-trained { background: rgba(0, 153, 76, 0.38); }
+    .nghm-bar-certified { background: var(--color-hy); }
     .nghm-bar-capacity { background: var(--color-goat); }
     .nghm-val {
       font-size: 0.8rem;
@@ -173,6 +174,10 @@
     }
     .audit-table td.num,
     .audit-table th.num { text-align: right; white-space: nowrap; }
+    .audit-table thead th.num { white-space: normal; }
+    .audit-table tbody th,
+    .audit-table tfoot th { text-align: left; font-weight: 600; }
+    .table-scroll:focus-visible { outline: 2px solid var(--color-hy-dark); outline-offset: 2px; }
     .audit-table tfoot th,
     .audit-table tfoot td { font-weight: 600; }
     .table-note {
@@ -215,7 +220,7 @@
     </div>
 
     <h2 id="what-it-compares">What this page compares</h2>
-    <p>The people counts come from Table 3 of <a href="https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU478_tpzCwV.pdf">Lok Sabha Unstarred Question 478</a> (MNRE, answered 22 July 2026). It is the only official table that splits NGHM trained and certified candidates by State. It covers FY 2021-22 to 2025-26 and 14 States/UTs, with national totals of 8,149 trained and 7,248 certified.</p>
+    <p>The people counts come from Table 3 of <a href="https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU478_tpzCwV.pdf">Lok Sabha Unstarred Question 478</a> (MNRE, answered 22 July 2026). It is the only official table found in this audit that splits NGHM trained and certified candidates by State. It covers FY 2021-22 to 2025-26 and 14 States/UTs, with national totals of 8,149 trained and 7,248 certified.</p>
     <p>The capacity figures come from the SIGHT award annexes of <a href="https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2849_PMEfUA.pdf">Lok Sabha Unstarred Question 2849</a> (MNRE, answered 5 August 2026). Only Mode 1 production awards whose project location is in one State are counted.</p>
 
     <figure class="audit-figure">
@@ -237,7 +242,7 @@
     </figure>
 
     <h2 id="state-table">State table</h2>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="State table">
       <table class="audit-table">
         <caption>AU 478 Table 3 counts (FY 2021-22 to 2025-26) and uniquely located SIGHT awards (AU 2849)</caption>
         <thead>
@@ -261,11 +266,11 @@
           <tr><th scope="row">Odisha</th><td class="num">384</td><td class="num">278</td><td class="num">82 / 51</td><td class="num">190,500</td><td class="num">2.0157</td><td class="num">1.4593</td><td class="num">0</td></tr>
         </tbody>
         <tfoot>
-          <tr><th scope="row">Total</th><td class="num">2,923</td><td class="num">2,555</td><td class="num"></td><td class="num">699,500</td><td class="num"></td><td class="num"></td><td class="num">2,511.5</td></tr>
+          <tr><th scope="row">6 States, total</th><td class="num">2,923</td><td class="num">2,555</td><td class="num"></td><td class="num">699,500</td><td class="num"></td><td class="num"></td><td class="num">2,511.5</td></tr>
         </tfoot>
       </table>
     </div>
-    <p class="table-note">These six States hold 35.87% of the national trained count and 35.25% of the certified count. Ratios are people in the AU 478 stock per 1,000 TPA of uniquely located Mode 1 awards. They are n/a where that denominator is zero. Row data, notes and source URLs for every State researched: <a href="states.csv">states.csv</a>.</p>
+    <p class="table-note">These 6 States hold 35.87% of the national trained count and 35.25% of the certified count. Ratios are people in the AU 478 stock per 1,000 TPA of uniquely located Mode 1 awards. They are n/a where that denominator is zero. Electrolyser (MWPA) is SIGHT Component I electrolyser manufacturing capacity located in the State; Gujarat's 2,110 MWPA includes a 300 MWPA award listed in AU 2849 as under finalization in Gujarat. Row data, notes and source URLs for every State researched: <a href="states.csv">states.csv</a>.</p>
 
     <h2 id="how-to-read">How to read the table</h2>
     <ul>
@@ -297,6 +302,7 @@
 
     <h2 id="sources">Sources and method</h2>
     <p>Every figure on this page links to its public source. Figures without a source link were dropped. Public bodies are named. Official SIGHT awardees are named as they appear in AU 2849. Private training providers are not named.</p>
+    <p>The method and its limits are set out in the <a href="../methodology/#nghm-skilling-audit">methodology</a>, including that the Rs 35 crore scheme has no official people-trained target.</p>
     <p>The full dossier, source inventory and charts are in the <a href="https://github.com/e740554/india-h2-jobs/tree/master/research/nghm-skilling">research/nghm-skilling</a> folder of the public repository. The repository test suite re-checks the table arithmetic against <a href="states.csv">states.csv</a>.</p>
   </main>
 
