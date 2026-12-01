@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- NGHM skilling audit research under `research/nghm-skilling/`: public source inventory, dossier, seven-State table and two charts. Every figure links to its public source. The folder is research only and is not part of the published site.
+- NGHM skilling audit research under `research/nghm-skilling/`: public source inventory, dossier, seven-State table and two charts. Every figure links to its public source. Only `states.csv` from that folder is published to the site, through the page below.
 - `tests/test_nghm_skilling_data.py` re-checks the State arithmetic and source links in `research/nghm-skilling/states.csv`.
-- New page `/nghm-skilling/`: official NGHM trained and certified counts for the six audited States in Lok Sabha AU 478 Table 3, against uniquely located SIGHT Mode 1 awards (Lok Sabha AU 2849). The build draws the State chart from `research/nghm-skilling/states.csv` in the site's colours and type, and publishes that CSV. The page is not linked from the main navigation. Occupation scores, scenario coefficients and PLFS inputs are unchanged.
+- New page `/nghm-skilling/`: official NGHM trained and certified counts for the six audited States in Lok Sabha AU 478 Table 3, against uniquely located SIGHT Mode 1 awards (Lok Sabha AU 2849). The build draws the State chart and table from `research/nghm-skilling/states.csv` in the site's colours and type, and publishes that CSV. The page is not linked from the main navigation. Occupation scores, scenario coefficients and PLFS inputs are unchanged.
 
 ## [1.5.0.1] - 2026-09-26
 
