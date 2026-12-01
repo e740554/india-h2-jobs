@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- NGHM skilling audit research under `research/nghm-skilling/`: public source inventory, dossier, seven-State table and two charts. Every figure links to its public source. The folder is research only and is not part of the published site.
+- `tests/test_nghm_skilling_data.py` re-checks the State arithmetic and source links in `research/nghm-skilling/states.csv`.
+
 ## [1.5.0.1] - 2026-09-26
 
 ### Fixed
