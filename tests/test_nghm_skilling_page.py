@@ -76,3 +76,17 @@ def test_page_table_matches_states_csv():
             assert match.groups() == (row["au478_trained"], row["au478_certified"]), row["state"]
         else:
             assert match.groups() == ("not in Table 3", "not in Table 3"), row["state"]
+
+
+def test_methodology_states_the_audit_limits():
+    with open(os.path.join(DOCS_DIR, "methodology", "index.html"), encoding="utf-8") as f:
+        content = f.read()
+    section = content[content.index('id="nghm-skilling-audit"'):]
+    assert 'href="#nghm-skilling-audit"' in content
+    assert 'href="../nghm-skilling/"' in section
+    assert "HyGOAT-branded open-source project built by HyGOAT and Ekavikalp Pvt Ltd" in section
+    assert "A 2026 trainee stock is not a 2030 jobs or capacity outcome" in section
+    assert "excludes the HHP Two Pvt Ltd award of 10,000 TPA" in section
+    assert "Official certified series do not share one definition" in section
+    assert "no official people-trained target for the Rs 35 crore scheme" in section
+    assert "not official trainee or placement counts" in section

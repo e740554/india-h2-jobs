@@ -114,7 +114,7 @@ def test_every_row_cites_a_source_url():
 
 
 def test_research_files_carry_no_private_paths_or_links():
-    for name in ("dossier.md", "source-inventory.md", "states.csv", "README.md"):
+    for name in ("dossier.md", "source-inventory.md", "states.csv", "README.md", "METHODOLOGY.md"):
         with open(os.path.join(RESEARCH_DIR, name), encoding="utf-8") as f:
             text = f.read()
         for marker in ("raw/", "t3.codes", "Mr.E"):

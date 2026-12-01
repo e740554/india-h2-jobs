@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 - NGHM skilling audit research under `research/nghm-skilling/`: public source inventory, dossier, seven-State table and two charts. Every figure links to its public source. The folder is research only and is not part of the published site.
 - `tests/test_nghm_skilling_data.py` re-checks the State arithmetic and source links in `research/nghm-skilling/states.csv`.
 - New page `/nghm-skilling/`: official NGHM trained and certified counts for seven States (Lok Sabha AU 478 Table 3) against uniquely located SIGHT Mode 1 awards (Lok Sabha AU 2849). It publishes `states.csv` and the State chart from `research/nghm-skilling/`. The page is not linked from the main navigation. Occupation scores, scenario coefficients and PLFS inputs are unchanged.
+- Methodology section "NGHM skilling audit: method and limits" and `research/nghm-skilling/METHODOLOGY.md`. They state that a 2026 trainee stock is not a 2030 jobs or capacity outcome, that uniquely located SIGHT Mode 1 capacity excludes the unsplittable HHP Two 10,000 TPA award, that official certified series do not share one definition, and that the Rs 35 crore scheme has no official people-trained target.
 
 ## [1.5.0.1] - 2026-09-26
 
