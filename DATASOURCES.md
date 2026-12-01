@@ -172,6 +172,10 @@ per-qualification lookup. See `plans/009-spike-report.md` §2.
   version of this document referenced `build/nco_ncs_crosswalk.csv`; `git
   log` shows that path was never committed. Corrected here.)
 
+## Research: NGHM skilling audit
+
+`research/nghm-skilling/` holds a public-source audit of NGHM skilling: a source inventory with URLs, a dossier, a seven-State table (`states.csv`) and two charts. Its figures come from Lok Sabha answers (AU 478, AU 2849, AU 1258), MNRE, MSDE, NSDC, PIB and State policy documents, each linked in the files. It is not an input to the Atlas model or build, and it does not change any occupation score or scenario coefficient. See `research/nghm-skilling/README.md`.
+
 ## Data Licensing
 
 All three sources are Government of India public resources. Data is used for open research and credited explicitly in the UI, README, and footer.
