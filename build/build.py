@@ -82,8 +82,58 @@ STATIC_PUBLIC_FILES = [
 # the project root so research/ stays the single copy; targets are under docs/.
 RESEARCH_PUBLIC_FILES = [
     ("research/nghm-skilling/states.csv", "nghm-skilling/states.csv"),
-    ("research/nghm-skilling/charts/states.png", "nghm-skilling/states.png"),
 ]
+NGHM_STATES_CSV = os.path.join(PROJECT_ROOT, "research", "nghm-skilling", "states.csv")
+
+
+def load_nghm_table3_states(csv_path: str = NGHM_STATES_CSV) -> list[dict]:
+    """Rows for States that appear in Lok Sabha AU 478 Table 3, in file order."""
+    with open(csv_path, encoding="utf-8", newline="") as f:
+        return [row for row in csv.DictReader(f) if row["au478_in_nghm_table"] == "yes"]
+
+
+def _chart_bar(css_class: str, value: int, scale: int, label: str) -> str:
+    width = round(100 * value / scale, 2) if scale else 0
+    return (
+        f'<div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar {css_class}" style="--w:{width}%"></span></span>'
+        f'<span class="nghm-val">{label}</span></div>'
+    )
+
+
+def render_nghm_states_chart(rows: list[dict]) -> str:
+    """Render the State chart as plain HTML bars styled by the page CSS tokens.
+
+    People and capacity have different units, so each gets its own panel and
+    scale instead of a second axis. Every bar carries a text label.
+    """
+    people_scale = max(int(r["au478_trained"]) for r in rows)
+    tpa_scale = max(int(r["sight_mode1_tpa_exclusive"]) for r in rows)
+    summary = "; ".join(
+        f'{r["state"]}: {int(r["au478_trained"]):,} trained, {int(r["au478_certified"]):,} certified, '
+        f'{int(r["sight_mode1_tpa_exclusive"]):,} TPA'
+        for r in rows
+    )
+    lines = [
+        f'<div class="nghm-chart" role="img" aria-label="NGHM trained and certified counts and uniquely located SIGHT Mode 1 capacity by State. {summary}.">',
+        '  <div class="nghm-row nghm-row-head" aria-hidden="true"><span></span>'
+        '<span>People, FY 2021-22 to 2025-26 (AU 478)</span>'
+        '<span>Uniquely located SIGHT Mode 1 (AU 2849)</span></div>',
+    ]
+    for r in rows:
+        trained, certified = int(r["au478_trained"]), int(r["au478_certified"])
+        tpa = int(r["sight_mode1_tpa_exclusive"])
+        lines.append(
+            '  <div class="nghm-row">'
+            f'<div class="nghm-state">{r["state"]}</div>'
+            '<div class="nghm-cell" data-label="People (AU 478)">'
+            + _chart_bar("nghm-bar-trained", trained, people_scale, f"{trained:,} trained")
+            + _chart_bar("nghm-bar-certified", certified, people_scale, f"{certified:,} certified")
+            + '</div><div class="nghm-cell" data-label="Mode 1 (AU 2849)">'
+            + _chart_bar("nghm-bar-capacity", tpa, tpa_scale, f"{tpa:,} TPA")
+            + "</div></div>"
+        )
+    lines.append("</div>")
+    return "\n".join(lines)
 # Pre-expanded blocks used as variable values in page templates.
 # Kept as module-level constants so they are written once, not copy-pasted.
 _MODE_TOGGLE_BLOCK = """\
@@ -147,6 +197,7 @@ PAGE_VARS = {
     },
     "nghm-skilling/index.html": {
         "dataset_version": DATASET_VERSION,
+        "nghm_states_chart": render_nghm_states_chart(load_nghm_table3_states()),
         "rel_root": "..",
         "aria_atlas": "",
         "aria_methodology": "",

@@ -12,7 +12,7 @@ This folder holds a public-source audit of skilling under India's National Green
 | [METHODOLOGY.md](METHODOLOGY.md) | Method and limitations of the audit. The Atlas methodology page carries a short version. |
 | [source-inventory.md](source-inventory.md) | Every public source with its URL and the quoted facts used. Inventory date 28 November 2026 (Asia/Calcutta). |
 | [states.csv](states.csv) | One row per State: Lok Sabha AU 478 Table 3 trained and certified counts, policy status, uniquely located SIGHT Mode 1 capacity from Lok Sabha AU 2849, and people per 1,000 TPA. The `sources` column carries the source URLs for each row. |
-| [charts/states.png](charts/states.png) | AU 478 trained and certified counts against uniquely located SIGHT Mode 1 capacity, seven States. |
+| [charts/states.png](charts/states.png) | AU 478 trained and certified counts against uniquely located SIGHT Mode 1 capacity, for the six States in AU 478 Table 3. Rendered from the site chart, in the Atlas colours and type. |
 | [charts/money-targets-demand.png](charts/money-targets-demand.png) | Scheme outlay against reported utilisation, the official people counts (not merged), and the 2030 job outcome against the 2026 stock. |
 
 ## Rules this folder follows
@@ -30,7 +30,9 @@ The working research was imported with these edits. No figure was added or chang
 - Odisha Industrial Policy Resolution 2022 clauses and incentive figures were dropped from `dossier.md` and `states.csv`, because no public URL for that document was recorded.
 - The `sources` column of `states.csv` now lists the source URL for each cited document.
 - Lok Sabha AU 1258 links point to the direct answer PDF from the inventory.
-- Lok Sabha AU 2849 and the Rajasthan Green Hydrogen Policy 2023 link to the official search page and the department site. A direct document URL was not recorded for either; this is stated where they are cited.
+- Lok Sabha AU 2849 links the answer PDF on sansad.in. Its annex was checked against the Mode 1 awards used here.
+- The Rajasthan Green Hydrogen Policy 2023 links the Energy Department site, because a direct PDF URL was not recorded. This is stated where it is cited.
+- `charts/states.png` was redrawn in the Atlas design. It shows only the six States in AU 478 Table 3; Telangana, which is not in that table, stays in `states.csv` and the dossier text.
 - Typographic quotes and dashes were converted to plain ASCII outside quoted titles.
 
 ## Checks

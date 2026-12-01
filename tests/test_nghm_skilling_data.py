@@ -111,11 +111,12 @@ def test_every_row_cites_a_source_url():
     for state, row in _rows().items():
         assert "https://" in row["sources"], state
         assert "AU478_tpzCwV.pdf" in row["sources"], state
+        assert "AU2849_PMEfUA.pdf" in row["sources"], state
 
 
 def test_research_files_carry_no_private_paths_or_links():
     for name in ("dossier.md", "source-inventory.md", "states.csv", "README.md", "METHODOLOGY.md"):
         with open(os.path.join(RESEARCH_DIR, name), encoding="utf-8") as f:
             text = f.read()
-        for marker in ("raw/", "t3.codes", "Mr.E"):
+        for marker in ("raw/", "t3.codes", "Mr.E", "sansad.in/ls/questions"):
             assert marker not in text, f"{name} contains {marker!r}"

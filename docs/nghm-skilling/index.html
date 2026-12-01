@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NGHM Skilling by State | India H2 Workforce Atlas</title>
-  <meta name="description" content="Official NGHM trained and certified counts for seven States, set against uniquely located SIGHT Mode 1 awards. Public sources only.">
+  <meta name="description" content="Official NGHM trained and certified counts for six States, set against uniquely located SIGHT Mode 1 awards. Public sources only.">
   <meta property="og:title" content="NGHM skilling by State: India H2 Workforce Atlas">
-  <meta property="og:description" content="Lok Sabha AU 478 trainee counts against uniquely located SIGHT Mode 1 capacity in seven States, with every figure linked to its source.">
+  <meta property="og:description" content="Lok Sabha AU 478 trainee counts against uniquely located SIGHT Mode 1 capacity in six States, with every figure linked to its source.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://hygoat.in/workforce-atlas/nghm-skilling/">
   <link rel="stylesheet" href="../style.css?v=1.5.0.1">
@@ -64,19 +64,82 @@
     .audit-callout p { font-size: 0.9rem; margin: 0 0 var(--space-2) 0; }
     .audit-callout p:last-child { margin-bottom: 0; }
     .audit-figure { margin: var(--space-5) 0; }
-    .audit-figure img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #ffffff;
-    }
     .audit-figure figcaption {
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-top: var(--space-2);
+      margin-top: var(--space-3);
       line-height: 1.5;
+    }
+    /* State chart: HTML bars on DESIGN.md tokens. Green carries people, orange
+       carries capacity; every bar has a text label so colour never stands alone. */
+    .nghm-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-5);
+      margin: 0 0 var(--space-3) 0;
+      font: 11px/1.6 var(--guide-mono, monospace);
+      color: var(--text-muted);
+    }
+    .nghm-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+    .nghm-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+    .nghm-chart {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: var(--space-2) var(--space-5);
+    }
+    .nghm-row {
+      display: grid;
+      grid-template-columns: minmax(104px, 132px) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-2) var(--space-6);
+      align-items: start;
+      padding: var(--space-3) 0;
+      border-top: 1px solid var(--border);
+    }
+    .nghm-row-head {
+      border-top: 0;
+      padding-bottom: var(--space-1);
+      font: 11px/1.6 var(--guide-mono, monospace);
+      color: var(--text-muted);
+    }
+    .nghm-state { font-weight: 600; line-height: 1.4; }
+    .nghm-bar-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 7.5rem;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 22px;
+    }
+    .nghm-track {
+      display: block;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--guide-wash, #f3f7f3);
+      overflow: hidden;
+    }
+    .nghm-bar { display: block; height: 100%; width: var(--w); border-radius: 2px; }
+    .nghm-bar-trained { background: var(--color-emerald); }
+    .nghm-bar-certified { background: var(--color-hy-dark); }
+    .nghm-bar-capacity { background: var(--color-goat); }
+    .nghm-val {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .nghm-cell::before { display: none; }
+    @media (max-width: 640px) {
+      .nghm-chart { padding: var(--space-1) var(--space-4); }
+      .nghm-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+      .nghm-row-head { display: none; }
+      .nghm-row:nth-child(2) { border-top: 0; }
+      .nghm-cell::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: var(--space-1);
+        font: 10px/1.6 var(--guide-mono, monospace);
+        color: var(--text-muted);
+      }
     }
     .table-scroll {
       overflow-x: auto;
@@ -144,7 +207,7 @@
 
   <main class="audit-page">
     <h1>NGHM skilling by State</h1>
-    <p class="audit-subtitle">Official trainee counts under the National Green Hydrogen Mission (NGHM) for seven States, set against uniquely located SIGHT Mode 1 production awards. Public sources only, as of 28 November 2026.</p>
+    <p class="audit-subtitle">Official trainee counts under the National Green Hydrogen Mission (NGHM) for six States, set against uniquely located SIGHT Mode 1 production awards. Public sources only, as of 28 November 2026.</p>
 
     <div class="audit-callout" role="note">
       <p><strong>Disclosure.</strong> The India H2 Workforce Atlas is a HyGOAT-branded open-source project built by HyGOAT and Ekavikalp Pvt Ltd. This page is a public-source watchdog and method demo. It is not a government forecast and not a substitute for the Atlas demand or supply model.</p>
@@ -153,14 +216,27 @@
 
     <h2 id="what-it-compares">What this page compares</h2>
     <p>The people counts come from Table 3 of <a href="https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU478_tpzCwV.pdf">Lok Sabha Unstarred Question 478</a> (MNRE, answered 22 July 2026). It is the only official table that splits NGHM trained and certified candidates by State. It covers FY 2021-22 to 2025-26 and 14 States/UTs, with national totals of 8,149 trained and 7,248 certified.</p>
-    <p>The capacity figures come from the SIGHT award annexes of <a href="https://sansad.in/ls/questions">Lok Sabha Unstarred Question 2849</a> (MNRE, answered 5 August 2026; the link is the Lok Sabha questions search page, because a direct annex URL was not recorded). Only Mode 1 production awards whose project location is in one State are counted.</p>
+    <p>The capacity figures come from the SIGHT award annexes of <a href="https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2849_PMEfUA.pdf">Lok Sabha Unstarred Question 2849</a> (MNRE, answered 5 August 2026). Only Mode 1 production awards whose project location is in one State are counted.</p>
 
     <figure class="audit-figure">
-      <img src="states.png" width="1984" height="1088" loading="lazy" alt="Bar and line chart for seven States. Bars show AU 478 trained and certified counts: Rajasthan 653 and 582, Maharashtra 613 and 539, Gujarat 725 and 643, Tamil Nadu 217 and 193, Andhra Pradesh 331 and 320, Telangana 0 and 0 (not in the NGHM table), Odisha 384 and 278. The line shows uniquely located SIGHT Mode 1 capacity: 0, 0, 239,000, 180,000, 90,000, 0 and 190,500 TPA.">
-      <figcaption>Sources: Lok Sabha AU 478 Table 3 (trained and certified); Lok Sabha AU 2849 (SIGHT locations). Telangana is not among the 14 States/UTs in AU 478 Table 3 and is shown as 0. The HHP Two 10,000 TPA award is excluded because it is not split by State.</figcaption>
+      <div class="nghm-key" aria-hidden="true">
+        <span><i class="nghm-swatch nghm-bar-trained"></i>Trained</span>
+        <span><i class="nghm-swatch nghm-bar-certified"></i>Certified</span>
+        <span><i class="nghm-swatch nghm-bar-capacity"></i>Mode 1 capacity</span>
+      </div>
+<div class="nghm-chart" role="img" aria-label="NGHM trained and certified counts and uniquely located SIGHT Mode 1 capacity by State. Rajasthan: 653 trained, 582 certified, 0 TPA; Maharashtra: 613 trained, 539 certified, 0 TPA; Gujarat: 725 trained, 643 certified, 239,000 TPA; Tamil Nadu: 217 trained, 193 certified, 180,000 TPA; Andhra Pradesh: 331 trained, 320 certified, 90,000 TPA; Odisha: 384 trained, 278 certified, 190,500 TPA.">
+  <div class="nghm-row nghm-row-head" aria-hidden="true"><span></span><span>People, FY 2021-22 to 2025-26 (AU 478)</span><span>Uniquely located SIGHT Mode 1 (AU 2849)</span></div>
+  <div class="nghm-row"><div class="nghm-state">Rajasthan</div><div class="nghm-cell" data-label="People (AU 478)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-trained" style="--w:90.07%"></span></span><span class="nghm-val">653 trained</span></div><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-certified" style="--w:80.28%"></span></span><span class="nghm-val">582 certified</span></div></div><div class="nghm-cell" data-label="Mode 1 (AU 2849)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-capacity" style="--w:0.0%"></span></span><span class="nghm-val">0 TPA</span></div></div></div>
+  <div class="nghm-row"><div class="nghm-state">Maharashtra</div><div class="nghm-cell" data-label="People (AU 478)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-trained" style="--w:84.55%"></span></span><span class="nghm-val">613 trained</span></div><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-certified" style="--w:74.34%"></span></span><span class="nghm-val">539 certified</span></div></div><div class="nghm-cell" data-label="Mode 1 (AU 2849)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-capacity" style="--w:0.0%"></span></span><span class="nghm-val">0 TPA</span></div></div></div>
+  <div class="nghm-row"><div class="nghm-state">Gujarat</div><div class="nghm-cell" data-label="People (AU 478)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-trained" style="--w:100.0%"></span></span><span class="nghm-val">725 trained</span></div><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-certified" style="--w:88.69%"></span></span><span class="nghm-val">643 certified</span></div></div><div class="nghm-cell" data-label="Mode 1 (AU 2849)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-capacity" style="--w:100.0%"></span></span><span class="nghm-val">239,000 TPA</span></div></div></div>
+  <div class="nghm-row"><div class="nghm-state">Tamil Nadu</div><div class="nghm-cell" data-label="People (AU 478)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-trained" style="--w:29.93%"></span></span><span class="nghm-val">217 trained</span></div><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-certified" style="--w:26.62%"></span></span><span class="nghm-val">193 certified</span></div></div><div class="nghm-cell" data-label="Mode 1 (AU 2849)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-capacity" style="--w:75.31%"></span></span><span class="nghm-val">180,000 TPA</span></div></div></div>
+  <div class="nghm-row"><div class="nghm-state">Andhra Pradesh</div><div class="nghm-cell" data-label="People (AU 478)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-trained" style="--w:45.66%"></span></span><span class="nghm-val">331 trained</span></div><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-certified" style="--w:44.14%"></span></span><span class="nghm-val">320 certified</span></div></div><div class="nghm-cell" data-label="Mode 1 (AU 2849)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-capacity" style="--w:37.66%"></span></span><span class="nghm-val">90,000 TPA</span></div></div></div>
+  <div class="nghm-row"><div class="nghm-state">Odisha</div><div class="nghm-cell" data-label="People (AU 478)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-trained" style="--w:52.97%"></span></span><span class="nghm-val">384 trained</span></div><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-certified" style="--w:38.34%"></span></span><span class="nghm-val">278 certified</span></div></div><div class="nghm-cell" data-label="Mode 1 (AU 2849)"><div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar nghm-bar-capacity" style="--w:79.71%"></span></span><span class="nghm-val">190,500 TPA</span></div></div></div>
+</div>
+      <figcaption>People and capacity use separate scales. Sources: <a href="https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU478_tpzCwV.pdf">Lok Sabha AU 478</a> Table 3 (trained and certified); <a href="https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2849_PMEfUA.pdf">Lok Sabha AU 2849</a> (SIGHT locations). The HHP Two 10,000 TPA award is excluded because it is not split by State. As of July 2026, no supported SIGHT facility was fully commissioned.</figcaption>
     </figure>
 
-    <h2 id="state-table">Seven-State table</h2>
+    <h2 id="state-table">State table</h2>
     <div class="table-scroll">
       <table class="audit-table">
         <caption>AU 478 Table 3 counts (FY 2021-22 to 2025-26) and uniquely located SIGHT awards (AU 2849)</caption>
@@ -182,23 +258,21 @@
           <tr><th scope="row">Gujarat</th><td class="num">725</td><td class="num">643</td><td class="num">158 / 149</td><td class="num">239,000</td><td class="num">3.0335</td><td class="num">2.6904</td><td class="num">2,110</td></tr>
           <tr><th scope="row">Tamil Nadu</th><td class="num">217</td><td class="num">193</td><td class="num">7 / 7</td><td class="num">180,000</td><td class="num">1.2056</td><td class="num">1.0722</td><td class="num">0</td></tr>
           <tr><th scope="row">Andhra Pradesh</th><td class="num">331</td><td class="num">320</td><td class="num">96 / 94</td><td class="num">90,000</td><td class="num">3.6778</td><td class="num">3.5556</td><td class="num">300</td></tr>
-          <tr><th scope="row">Telangana</th><td class="num">not in Table 3</td><td class="num">not in Table 3</td><td class="num">not in Table 3</td><td class="num">0</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">0</td></tr>
           <tr><th scope="row">Odisha</th><td class="num">384</td><td class="num">278</td><td class="num">82 / 51</td><td class="num">190,500</td><td class="num">2.0157</td><td class="num">1.4593</td><td class="num">0</td></tr>
         </tbody>
         <tfoot>
-          <tr><th scope="row">Six Table 3 States</th><td class="num">2,923</td><td class="num">2,555</td><td class="num"></td><td class="num">699,500</td><td class="num"></td><td class="num"></td><td class="num">2,511.5</td></tr>
+          <tr><th scope="row">Total</th><td class="num">2,923</td><td class="num">2,555</td><td class="num"></td><td class="num">699,500</td><td class="num"></td><td class="num"></td><td class="num">2,511.5</td></tr>
         </tfoot>
       </table>
     </div>
-    <p class="table-note">The six States in Table 3 hold 35.87% of the national trained count and 35.25% of the certified count. Ratios are people in the AU 478 stock per 1,000 TPA of uniquely located Mode 1 awards. They are n/a where that denominator is zero. Full row data, notes and source URLs: <a href="states.csv">states.csv</a>.</p>
+    <p class="table-note">These six States hold 35.87% of the national trained count and 35.25% of the certified count. Ratios are people in the AU 478 stock per 1,000 TPA of uniquely located Mode 1 awards. They are n/a where that denominator is zero. Row data, notes and source URLs for every State researched: <a href="states.csv">states.csv</a>.</p>
 
     <h2 id="how-to-read">How to read the table</h2>
     <ul>
       <li>A 2026 stock of people trained or certified is not a 2030 jobs or capacity outcome. As of July 2026, AU 2849 reports that no supported SIGHT electrolyser or production facility was fully commissioned.</li>
-      <li>The HHP Two Pvt Ltd award of 10,000 TPA lists four locations in one row (Gopalpur, Odisha; MMRDA Region, Maharashtra; Tirupati District, Andhra Pradesh; Hyderabad, Telangana). It is not split by State and is not in any Mode 1 total.</li>
+      <li>The HHP Two Pvt Ltd award of 10,000 TPA lists four locations in four States in one row. It is not split by State and is not in any Mode 1 total.</li>
       <li>Mode 2 awards are not in the denominator. Andhra Pradesh also has a separate Mode 2B award of 5,000 TPA at Visakhapatnam Refinery.</li>
       <li>AU 2849 states no project-level job counts. AU 478 states that there are no State-wise targets under the Ministry's capacity-building and skill-development programmes.</li>
-      <li>Telangana is not among the 14 States/UTs in AU 478 Table 3. Other annexes of the same answer give Telangana counts for Suryamitra / Jal-urjamitra / Vayumitra (575 trained and certified) and PMSGMBY (6,753 trained). Those programmes are not NGHM skilling and are not used here.</li>
     </ul>
 
     <details>
@@ -208,7 +282,7 @@
         <li>Odisha, 190,500 TPA: CESC Projects Limited 10,500 (Gopalpur/Paradeep); ACME Cleantech Solutions Pvt Ltd 90,000 (Gopalpur Industrial Park, Ganjam); Waaree Clean Energy Solutions Private Limited 90,000 (Gopalpur, Ganjam).</li>
         <li>Tamil Nadu, 180,000 TPA: Green Infra Renewable Energy Farms Private Limited 90,000 and AM Green Ammonia (India) Private Limited 90,000, both Tuticorin (Thoothukudi).</li>
         <li>Andhra Pradesh, 90,000 TPA: Greenko ZeroC Pvt Ltd 90,000 (Kakinada).</li>
-        <li>Rajasthan, Maharashtra and Telangana: no uniquely located Mode 1 award.</li>
+        <li>Rajasthan and Maharashtra: no uniquely located Mode 1 award.</li>
       </ul>
     </details>
 
