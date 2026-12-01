@@ -9,6 +9,7 @@ This folder holds a public-source audit of skilling under India's National Green
 | File | What it holds |
 | --- | --- |
 | [dossier.md](dossier.md) | The audit: source register (S1-S22), money versus outlay, people trained or certified, demand baselines, graveyard of dropped leads, open gaps, and the seven-State reconciliation. |
+| [METHODOLOGY.md](METHODOLOGY.md) | Method and limitations of the audit. The Atlas methodology page carries a short version. |
 | [source-inventory.md](source-inventory.md) | Every public source with its URL and the quoted facts used. Inventory date 28 November 2026 (Asia/Calcutta). |
 | [states.csv](states.csv) | One row per State: Lok Sabha AU 478 Table 3 trained and certified counts, policy status, uniquely located SIGHT Mode 1 capacity from Lok Sabha AU 2849, and people per 1,000 TPA. The `sources` column carries the source URLs for each row. |
 | [charts/states.png](charts/states.png) | AU 478 trained and certified counts against uniquely located SIGHT Mode 1 capacity, for the six States in AU 478 Table 3. Rendered from the site chart, in the Atlas colours and type. |

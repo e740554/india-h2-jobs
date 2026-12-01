@@ -25,7 +25,7 @@ they are linked from published pages and should not move without a redirect.
 | URL | Purpose | Appears in | Added |
 |-----|---------|------------|-------|
 | https://hygoat.in/workforce-atlas/assumptions-register.csv | Every model coefficient with its source | `/methodology/` "Assumptions register" section | 2026-07-28 (v1.4.4.0) |
-| https://hygoat.in/workforce-atlas/nghm-skilling/ | NGHM skilling by State: public-source audit page | Direct link | Unreleased |
+| https://hygoat.in/workforce-atlas/nghm-skilling/ | NGHM skilling by State: public-source audit page | `/methodology/` "NGHM skilling audit" section | Unreleased |
 | https://hygoat.in/workforce-atlas/nghm-skilling/states.csv | Seven-State NGHM skilling table with source URLs | `/nghm-skilling/` table note | Unreleased |
 
 ## Pre-launch content decisions
