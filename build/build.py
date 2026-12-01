@@ -78,6 +78,12 @@ STATIC_PUBLIC_FILES = [
     "hygoat-logo.svg",
     "vendor/d3.v7.9.0.min.js",
 ]
+# Public research files published next to a page. Source paths are relative to
+# the project root so research/ stays the single copy; targets are under docs/.
+RESEARCH_PUBLIC_FILES = [
+    ("research/nghm-skilling/states.csv", "nghm-skilling/states.csv"),
+    ("research/nghm-skilling/charts/states.png", "nghm-skilling/states.png"),
+]
 # Pre-expanded blocks used as variable values in page templates.
 # Kept as module-level constants so they are written once, not copy-pasted.
 _MODE_TOGGLE_BLOCK = """\
@@ -135,6 +141,16 @@ PAGE_VARS = {
         "aria_atlas": "",
         "aria_methodology": "",
         "aria_about": 'aria-current="page"',
+        "mode_toggle_block": "",
+        "download_block": "",
+        "footer_secondary": _FOOTER_SECONDARY_STATIC,
+    },
+    "nghm-skilling/index.html": {
+        "dataset_version": DATASET_VERSION,
+        "rel_root": "..",
+        "aria_atlas": "",
+        "aria_methodology": "",
+        "aria_about": "",
         "mode_toggle_block": "",
         "download_block": "",
         "footer_secondary": _FOOTER_SECONDARY_STATIC,
@@ -673,6 +689,13 @@ def sync_public_artifacts():
                 os.makedirs(parent, exist_ok=True)
             shutil.copy2(source_path, output_path)
             print(f"Copied static asset: {output_path}")
+
+    for source_rel, target_rel in RESEARCH_PUBLIC_FILES:
+        source_path = os.path.join(PROJECT_ROOT, source_rel)
+        output_path = os.path.join(DOCS_DIR, target_rel)
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        shutil.copyfile(source_path, output_path)
+        print(f"Copied research file: {output_path}")
 
     for docs_artifact in [OUTPUT_JSON, OUTPUT_JSON_ALL, OUTPUT_SCORE_DETAILS, OUTPUT_CSV_H2]:
         web_output = os.path.join(WEB_DIR, os.path.basename(docs_artifact))
