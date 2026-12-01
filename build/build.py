@@ -11,6 +11,7 @@ Usage:
 
 import argparse
 import csv
+import html
 import json
 import os
 import re
@@ -78,6 +79,140 @@ STATIC_PUBLIC_FILES = [
     "hygoat-logo.svg",
     "vendor/d3.v7.9.0.min.js",
 ]
+# Public research files published next to a page. Source paths are relative to
+# the project root so research/ stays the single copy; targets are under docs/.
+RESEARCH_PUBLIC_FILES = [
+    ("research/nghm-skilling/states.csv", "nghm-skilling/states.csv"),
+]
+NGHM_STATES_CSV = os.path.join(PROJECT_ROOT, "research", "nghm-skilling", "states.csv")
+# National totals published in Lok Sabha AU 478 Table 3 (14 States/UTs).
+NGHM_AU478_NATIONAL_TRAINED = 8149
+NGHM_AU478_NATIONAL_CERTIFIED = 7248
+
+
+def load_nghm_table3_states(csv_path: str = NGHM_STATES_CSV) -> list[dict]:
+    """Rows for States that appear in Lok Sabha AU 478 Table 3, in file order."""
+    with open(csv_path, encoding="utf-8", newline="") as f:
+        rows = [row for row in csv.DictReader(f) if row["au478_in_nghm_table"] == "yes"]
+    if not rows:
+        raise ValueError(f"No AU 478 Table 3 rows in {csv_path}")
+    return rows
+
+
+def _fmt_number(value) -> str:
+    """Format a number with thousands separators, keeping published decimals."""
+    number = float(value)
+    return f"{int(number):,}" if number.is_integer() else f"{number:,}"
+
+
+def _chart_bar(css_class: str, value: int, scale: int, label: str) -> str:
+    width = round(100 * value / scale, 2) if scale else 0
+    return (
+        f'<div class="nghm-bar-line"><span class="nghm-track"><span class="nghm-bar {css_class}" style="--w:{width}%"></span></span>'
+        f'<span class="nghm-val">{html.escape(label)}</span></div>'
+    )
+
+
+def render_nghm_states_chart(rows: list[dict]) -> str:
+    """Render the State chart as plain HTML bars styled by the page CSS tokens.
+
+    People and capacity have different units, so each gets its own panel and
+    scale instead of a second axis. Every bar carries a text label.
+    """
+    people_scale = max(int(r["au478_trained"]) for r in rows)
+    tpa_scale = max(int(r["sight_mode1_tpa_exclusive"]) for r in rows)
+    summary = "; ".join(
+        f'{r["state"]}: {int(r["au478_trained"]):,} trained, {int(r["au478_certified"]):,} certified, '
+        f'{int(r["sight_mode1_tpa_exclusive"]):,} TPA'
+        for r in rows
+    )
+    label = f"NGHM trained and certified counts and uniquely located SIGHT Mode 1 capacity by State. {summary}."
+    lines = [
+        f'<div class="nghm-chart" role="img" aria-label="{html.escape(label)}">',
+        '  <div class="nghm-row nghm-row-head" aria-hidden="true"><span></span>'
+        '<span>People, FY 2021-22 to 2025-26 (AU 478)</span>'
+        '<span>Uniquely located SIGHT Mode 1 (AU 2849)</span></div>',
+    ]
+    for r in rows:
+        trained, certified = int(r["au478_trained"]), int(r["au478_certified"])
+        tpa = int(r["sight_mode1_tpa_exclusive"])
+        lines.append(
+            '  <div class="nghm-row">'
+            f'<div class="nghm-state">{html.escape(r["state"])}</div>'
+            '<div class="nghm-cell" data-label="People (AU 478)">'
+            + _chart_bar("nghm-bar-trained", trained, people_scale, f"{trained:,} trained")
+            + _chart_bar("nghm-bar-certified", certified, people_scale, f"{certified:,} certified")
+            + '</div><div class="nghm-cell" data-label="Mode 1 (AU 2849)">'
+            + _chart_bar("nghm-bar-capacity", tpa, tpa_scale, f"{tpa:,} TPA")
+            + "</div></div>"
+        )
+    lines.append("</div>")
+    return "\n".join(lines)
+
+
+def render_nghm_states_table(rows: list[dict]) -> str:
+    """Render the State table body and the six-State total row from the CSV rows."""
+
+    def cell(value: str) -> str:
+        return f'<td class="num">{html.escape(value)}</td>'
+
+    body = []
+    for r in rows:
+        body.append(
+            f'          <tr><th scope="row">{html.escape(r["state"])}</th>'
+            + cell(_fmt_number(r["au478_trained"]))
+            + cell(_fmt_number(r["au478_certified"]))
+            + cell(f'{_fmt_number(r["au478_trained_female"])} / {_fmt_number(r["au478_certified_female"])}')
+            + cell(_fmt_number(r["sight_mode1_tpa_exclusive"]))
+            + cell(r["trained_per_1000_tpa"] or "n/a")
+            + cell(r["certified_per_1000_tpa"] or "n/a")
+            + cell(_fmt_number(r["electrolyser_mwpa_located"]))
+            + "</tr>"
+        )
+    totals = {
+        key: sum(float(r[key]) for r in rows)
+        for key in ("au478_trained", "au478_certified", "sight_mode1_tpa_exclusive", "electrolyser_mwpa_located")
+    }
+    foot = (
+        f'          <tr><th scope="row">{len(rows)} States, total</th>'
+        + cell(_fmt_number(totals["au478_trained"]))
+        + cell(_fmt_number(totals["au478_certified"]))
+        + '<td class="num"></td>'
+        + cell(_fmt_number(totals["sight_mode1_tpa_exclusive"]))
+        + '<td class="num"></td><td class="num"></td>'
+        + cell(_fmt_number(totals["electrolyser_mwpa_located"]))
+        + "</tr>"
+    )
+    return (
+        "        <tbody>\n" + "\n".join(body) + "\n        </tbody>\n"
+        "        <tfoot>\n" + foot + "\n        </tfoot>"
+    )
+
+
+def render_nghm_share_note(rows: list[dict]) -> str:
+    """Share of the AU 478 national trained and certified totals held by these States."""
+    trained = sum(int(r["au478_trained"]) for r in rows)
+    certified = sum(int(r["au478_certified"]) for r in rows)
+    return (
+        f"These {len(rows)} States hold {100 * trained / NGHM_AU478_NATIONAL_TRAINED:.2f}% of the national "
+        f"trained count and {100 * certified / NGHM_AU478_NATIONAL_CERTIFIED:.2f}% of the certified count."
+    )
+
+
+def nghm_skilling_page_vars() -> dict[str, str]:
+    """Build-time variables for nghm-skilling/index.html, all drawn from states.csv."""
+    rows = load_nghm_table3_states()
+    return {
+        "nghm_states_chart": render_nghm_states_chart(rows),
+        "nghm_states_table": render_nghm_states_table(rows),
+        "nghm_share_note": render_nghm_share_note(rows),
+    }
+
+
+# Page variables computed when pages are resolved, not at import time.
+PAGE_VAR_BUILDERS = {
+    "nghm-skilling/index.html": nghm_skilling_page_vars,
+}
 # Pre-expanded blocks used as variable values in page templates.
 # Kept as module-level constants so they are written once, not copy-pasted.
 _MODE_TOGGLE_BLOCK = """\
@@ -135,6 +270,16 @@ PAGE_VARS = {
         "aria_atlas": "",
         "aria_methodology": "",
         "aria_about": 'aria-current="page"',
+        "mode_toggle_block": "",
+        "download_block": "",
+        "footer_secondary": _FOOTER_SECONDARY_STATIC,
+    },
+    "nghm-skilling/index.html": {
+        "dataset_version": DATASET_VERSION,
+        "rel_root": "..",
+        "aria_atlas": "",
+        "aria_methodology": "",
+        "aria_about": "",
         "mode_toggle_block": "",
         "download_block": "",
         "footer_secondary": _FOOTER_SECONDARY_STATIC,
@@ -641,6 +786,9 @@ def resolve_page_template(page_path, output_path, chunks, page_vars):
 def resolve_all_pages(chunks):
     """Resolve every page in PAGE_VARS from its web/ template to docs/."""
     for page_rel, page_vars in PAGE_VARS.items():
+        builder = PAGE_VAR_BUILDERS.get(page_rel)
+        if builder:
+            page_vars = {**page_vars, **builder()}
         source = os.path.join(WEB_DIR, page_rel)
         target = os.path.join(DOCS_DIR, page_rel)
         if not os.path.exists(source):
@@ -673,6 +821,13 @@ def sync_public_artifacts():
                 os.makedirs(parent, exist_ok=True)
             shutil.copy2(source_path, output_path)
             print(f"Copied static asset: {output_path}")
+
+    for source_rel, target_rel in RESEARCH_PUBLIC_FILES:
+        source_path = os.path.join(PROJECT_ROOT, source_rel)
+        output_path = os.path.join(DOCS_DIR, target_rel)
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        shutil.copyfile(source_path, output_path)
+        print(f"Copied research file: {output_path}")
 
     for docs_artifact in [OUTPUT_JSON, OUTPUT_JSON_ALL, OUTPUT_SCORE_DETAILS, OUTPUT_CSV_H2]:
         web_output = os.path.join(WEB_DIR, os.path.basename(docs_artifact))

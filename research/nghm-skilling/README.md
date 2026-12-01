@@ -42,4 +42,4 @@ The working research was imported with these edits. No figure was added or chang
 
 ## Status
 
-Research only. These files are not generated output and are not part of the GitHub Pages bundle in `docs/`.
+These files are source, not generated output. `build/build.py` reads `states.csv` to draw the chart and table on `/nghm-skilling/` and publishes a copy of it to `docs/nghm-skilling/states.csv`. The other files are not published to the site.
