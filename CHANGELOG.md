@@ -2,13 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.5.1.0] - 2026-12-01
+
+NGHM skilling audit release. Adds a public-source audit of skilling under the National Green Hydrogen Mission: a research folder with a source register, a State page at `/nghm-skilling/`, and a methodology section on its limits. Every figure links to an official public source. The audit is a public-source watchdog and method demo, not a government forecast and not a substitute for the Atlas demand or supply model.
 
 ### Added
 - NGHM skilling audit research under `research/nghm-skilling/`: public source inventory, dossier, seven-State table and two charts. Every figure links to its public source. Only `states.csv` from that folder is published to the site, through the page below.
 - `tests/test_nghm_skilling_data.py` re-checks the State arithmetic and source links in `research/nghm-skilling/states.csv`.
 - New page `/nghm-skilling/`: official NGHM trained and certified counts for the six audited States in Lok Sabha AU 478 Table 3, against uniquely located SIGHT Mode 1 awards (Lok Sabha AU 2849). The build draws the State chart and table from `research/nghm-skilling/states.csv` in the site's colours and type, and publishes that CSV. The page is not linked from the main navigation. Occupation scores, scenario coefficients and PLFS inputs are unchanged.
 - Methodology section "NGHM skilling audit: method and limits" and `research/nghm-skilling/METHODOLOGY.md`. They state that a 2026 trainee stock is not a 2030 jobs or capacity outcome, that uniquely located SIGHT Mode 1 capacity excludes the unsplittable HHP Two 10,000 TPA award, that official certified series do not share one definition, and that the Rs 35 crore scheme has no official people-trained target.
+
+Occupation data, scores, scenario coefficients, and PLFS source inputs remain unchanged.
 
 ## [1.5.0.1] - 2026-09-26
 

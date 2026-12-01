@@ -77,7 +77,7 @@ Edit the frontend in [`web/`](web/) and the demand and supply model in [`model/`
 
 The build uses National Career Service occupation records, AI-generated scores, scenario inputs, and PLFS 2023-24 supply allocations. Read [DATASOURCES.md](DATASOURCES.md) for source coverage and limits. The [assumptions register](docs/assumptions-register.csv) identifies the inputs behind scenario estimates.
 
-The current dataset release is v1.5.0.1. See [CHANGELOG.md](CHANGELOG.md) for release history, [RUNBOOK.md](RUNBOOK.md) for recovery and publish steps, and [TODOS.md](TODOS.md) for follow-up work.
+The current dataset release is v1.5.1.0. See [CHANGELOG.md](CHANGELOG.md) for release history, [RUNBOOK.md](RUNBOOK.md) for recovery and publish steps, and [TODOS.md](TODOS.md) for follow-up work.
 
 ## Cite, contribute, and license
 
