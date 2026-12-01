@@ -7,13 +7,20 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from build.build import DATASET_VERSION, PAGE_VARS, RESEARCH_PUBLIC_FILES
+from build.build import (
+    DATASET_VERSION,
+    PAGE_VARS,
+    RESEARCH_PUBLIC_FILES,
+    load_nghm_table3_states,
+    render_nghm_states_chart,
+)
 
 PROJECT_ROOT = os.path.join(os.path.dirname(__file__), "..")
 DOCS_DIR = os.path.join(PROJECT_ROOT, "docs")
 PAGE = os.path.join(DOCS_DIR, "nghm-skilling", "index.html")
 STATES_CSV = os.path.join(PROJECT_ROOT, "research", "nghm-skilling", "states.csv")
 AU478_URL = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU478_tpzCwV.pdf"
+AU2849_URL = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2849_PMEfUA.pdf"
 
 
 def _page():
@@ -48,9 +55,9 @@ def test_page_carries_the_disclosure_and_limits():
 def test_page_links_its_primary_sources():
     content = _page()
     assert AU478_URL in content
-    assert "https://sansad.in/ls/questions" in content
+    assert AU2849_URL in content
+    assert "https://sansad.in/ls/questions" not in content
     assert 'href="states.csv"' in content
-    assert 'src="states.png"' in content
 
 
 def test_research_downloads_match_their_source():
@@ -71,8 +78,29 @@ def test_page_table_matches_states_csv():
             r'<td class="num">([^<]*)</td><td class="num">([^<]*)</td>',
             content,
         )
-        assert match, row["state"]
         if row["au478_in_nghm_table"] == "yes":
+            assert match, row["state"]
             assert match.groups() == (row["au478_trained"], row["au478_certified"]), row["state"]
         else:
-            assert match.groups() == ("not in Table 3", "not in Table 3"), row["state"]
+            assert match is None, f'{row["state"]} is not in AU 478 Table 3 and must not render'
+
+
+def test_states_outside_table3_are_not_rendered():
+    content = _page()
+    assert "Telangana" not in content
+    assert "states.png" not in content
+
+
+def test_chart_is_generated_from_table3_rows():
+    rows = load_nghm_table3_states()
+    assert [r["state"] for r in rows] == [
+        "Rajasthan", "Maharashtra", "Gujarat", "Tamil Nadu", "Andhra Pradesh", "Odisha",
+    ]
+    chart = render_nghm_states_chart(rows)
+    assert chart in _page()
+    assert chart.count('class="nghm-row"') == 6
+    assert "--w:100.0%" in chart  # Gujarat sets both the people and the capacity scale
+    for r in rows:
+        assert f'{int(r["au478_trained"]):,} trained' in chart
+        assert f'{int(r["au478_certified"]):,} certified' in chart
+        assert f'{int(r["sight_mode1_tpa_exclusive"]):,} TPA' in chart
