@@ -126,7 +126,11 @@ Lists "Scheme Guidelines for scheme on skilling, up - skilling and re - skilling
 https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1258_izrthE.pdf  
 Annexure-I, PMKVY, Maharashtra (including Akola), Green Jobs: Green Hydrogen Plant Entrepreneur **58** trained; Green Hydrogen Plant Technician **189** trained. This is a state/scheme slice under MSDE/PMKVY, not a national NGHM total.
 
-**4.4 Related NGHM PQs that do not give skilling headcounts** (kept only so they are not mistaken for skilling sources):  
+**4.4 Lok Sabha Unstarred Q No. 2849, answered 5 August 2026, MNRE, "Companies selected under SIGHT programme."**  
+https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2849_PMEfUA.pdf  
+Annexures list SIGHT awards by component and tranche with capacity, project location and scheduled commissioning date. Used for the State reconciliation (uniquely located Mode 1 TPA and electrolyser MWPA). The answer states that, as of July 2026, no electrolyser or green hydrogen production facility supported under the scheme has been fully commissioned. It states no project-level job counts.
+
+**4.5 Related NGHM PQs that do not give skilling headcounts** (kept only so they are not mistaken for skilling sources):  
 LS AU 1648 (29.07.2026, hydrogen vehicles): https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1648_XD1qA0.pdf  
 LS AU 2987 (05.08.2026, hubs). The "MNRE grant is Rs. 35 crores" in this answer is for bunkering and refuelling facilities at V.O. Chidambaranar Port, **not** the skilling scheme: https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2987_27NWXF.pdf  
 LS AU 4068 (12.08.2026): overall NGHM progress; "As on 6th August 2026, an expenditure of ₹292.45 crores has been incurred under the National Green Hydrogen Mission" (Mission-wide, not the skilling head): https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU4068_WfzEW5.pdf  
